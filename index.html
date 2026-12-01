@@ -1775,8 +1775,10 @@ body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px 
 
 window.switchAuthMode = switchAuthMode;
 </script>
-</head>
-<body>
+<style>
+body.nova-locked > header,body.nova-locked > .container,body.nova-locked > footer{visibility:hidden}#novaAdminButton[hidden],#novaAccessGate[hidden],#novaAdminPanel[hidden]{display:none!important}.na-overlay{position:fixed;inset:0;z-index:2500;background:var(--bg-black);color:var(--beige-main);overflow:auto;padding:clamp(16px,4vw,50px);display:grid;align-content:start;gap:20px}.na-gate{place-content:center;text-align:center}.na-card{background:var(--card-black);border:1px solid var(--border-gold);border-radius:22px;padding:clamp(18px,3vw,30px);max-width:1100px;width:100%;margin:auto}.na-gate .na-card{max-width:480px}.na-title{font-family:var(--font-english);color:var(--gold-primary);letter-spacing:2px}.na-muted{color:var(--beige-light);font-size:.9rem}.na-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}.na-actions button,.na-card button{border:1px solid var(--border-gold);border-radius:12px;padding:9px 15px;color:var(--beige-main);background:var(--beige-card);cursor:pointer;font-weight:700}.na-card button:hover{border-color:var(--gold-primary)}.na-card .na-primary{background:var(--gold-primary);color:#15110a}.na-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:22px 0}.na-stat{background:var(--beige-card);padding:15px;border-radius:14px;border:1px solid var(--border-gold)}.na-stat strong{display:block;color:var(--gold-primary);font-size:1.7rem}.na-row{padding:16px 0;border-bottom:1px solid var(--border-gold);display:grid;gap:6px}.na-row small{overflow-wrap:anywhere}.na-card input,.na-card select{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:10px;max-width:100%}.na-tag{font-size:.8rem;color:var(--gold-primary)}
+</style></head>
+<body class="nova-locked">
 
     <div id="novaScrollBar"></div>
     <div id="novaAmbient">
@@ -1831,11 +1833,10 @@ window.switchAuthMode = switchAuthMode;
 
                     <form id="loginForm" class="auth-form active" autocomplete="on" novalidate>
                         <div class="auth-field">
-                            <input type="text" id="loginNationalId" required placeholder=" "
-                                   maxlength="14" minlength="8" inputmode="numeric"
-                                   title="الرقم القومي يجب أن يبدأ بـ 30 ويكون 14 رقم">
-                            <label for="loginNationalId">الرقم القومي (14 رقم)</label>
-                            <i class="fa-solid fa-address-card field-icon"></i>
+                            <input type="email" id="loginEmail" required placeholder=" "
+                                   maxlength="254" autocomplete="username">
+                            <label for="loginEmail">البريد الإلكتروني</label>
+                            <i class="fa-solid fa-envelope field-icon"></i>
                         </div>
                         <div class="auth-field">
                             <input type="password" id="loginPassword" required placeholder=" " autocomplete="current-password">
@@ -1855,12 +1856,6 @@ window.switchAuthMode = switchAuthMode;
                             <input type="text" id="signupName" required placeholder=" ">
                             <label for="signupName">الاسم الكامل (الرباعي)</label>
                             <i class="fa-solid fa-user field-icon"></i>
-                        </div>
-                        <div class="auth-field">
-                            <input type="text" id="signupNationalId" maxlength="14" minlength="8" required placeholder=" " inputmode="numeric"
-                                   title="الرقم القومي يجب أن يبدأ بـ 30 ويكون 14 رقم">
-                            <label for="signupNationalId">الرقم القومي (14 رقم)</label>
-                            <i class="fa-solid fa-address-card field-icon"></i>
                         </div>
                         <div class="auth-field">
                             <input type="email" id="signupEmail" required placeholder=" " autocomplete="email">
@@ -1900,7 +1895,7 @@ window.switchAuthMode = switchAuthMode;
             <img src="logo.jpg" alt="NOVA Logo" class="site-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/48/D4AF37/080808?text=N';">
             <span class="brand-title">NOVA</span>
         </div>
-        <div class="user-control">
+        <div class="user-control"><button id="novaAdminButton" class="theme-toggle" hidden onclick="novaAdminOpen()"><i class="fa-solid fa-shield-halved"></i> Admin</button>
     <div class="user-badge">
         <div class="user-avatar">
             <span class="avatar-glow"></span>
@@ -2227,17 +2222,9 @@ window.switchAuthMode = switchAuthMode;
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
         function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-        /* ============================================================
-           ===== NATIONAL ID VALIDATION + ADMIN EXCEPTION =====
-           القاعدة: 14 رقم ويبدأ بـ 30
-           الاستثناء: 12345678 (حساب إدارة خاص — دخول مباشر بدون Supabase)
-           ============================================================ */
-        const NATIONAL_ID_EXCEPTION = "12345678";
-
-        function isValidNationalId(value) {
-            const v = String(value || "").trim();
-            if (v === NATIONAL_ID_EXCEPTION) return true;
-            return /^30\d{12}$/.test(v);
+        /* NOVA authentication uses email + password for every account. */
+        function isValidEmail(value) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
         }
 
         const subjectFiles = {
@@ -3789,8 +3776,7 @@ window.switchAuthMode = switchAuthMode;
         document.getElementById("signupForm").addEventListener("submit", async function(e) {
             e.preventDefault();
             const name = document.getElementById("signupName").value.trim();
-            const email = document.getElementById("signupEmail").value.trim();
-            const nationalId = document.getElementById("signupNationalId").value.trim();
+            const email = document.getElementById("signupEmail").value.trim().toLowerCase();
             const phone = document.getElementById("signupPhone").value.trim();
             const password = document.getElementById("signupPassword").value;
             const alertBox = document.getElementById("signupAlert");
@@ -3801,47 +3787,34 @@ window.switchAuthMode = switchAuthMode;
                 alertBox.style.display = "block";
             };
             const nameField = document.getElementById("signupName").closest(".auth-field");
-            const nationalField = document.getElementById("signupNationalId").closest(".auth-field");
+            const emailField = document.getElementById("signupEmail").closest(".auth-field");
             const phoneField = document.getElementById("signupPhone").closest(".auth-field");
             const pwdField = document.getElementById("signupPassword").closest(".auth-field");
 
             if (name.split(/\s+/).filter(Boolean).length < 4) { shakeField(nameField); return showErr("الاسم يجب أن يكون رباعياً."); }
-            if (nationalId === NATIONAL_ID_EXCEPTION) { shakeField(nationalField); return showErr("هذا الرقم محجوز للنظام ولا يمكن التسجيل به."); }
-            if (!isValidNationalId(nationalId)) { shakeField(nationalField); return showErr("الرقم القومي يجب أن يبدأ بـ 30 ويكون 14 رقم."); }
+            if (!isValidEmail(email)) { shakeField(emailField); return showErr("أدخل بريدًا إلكترونيًا صحيحًا."); }
             if (!/^0?\d{10,11}$/.test(phone.replace(/\D/g, ""))) { shakeField(phoneField); return showErr("رقم الهاتف غير صحيح."); }
             if (password.length < 6) { shakeField(pwdField); return showErr("كلمة السر 6 أحرف على الأقل."); }
             showErr("⏳ جارٍ إنشاء الحساب...");
             alertBox.className = "alert-msg";
             setBtnLoading(btn, true);
             try {
-                const { data: authData, error: authError } = await supabaseClient.auth.signUp({ email, password });
+                const { data: authData, error: authError } = await supabaseClient.auth.signUp({ email, password, options: { data: { nova_signup: true, full_name: name, phone } } });
                 if (authError) {
                     setBtnLoading(btn, false);
-                    shakeField(document.getElementById("signupEmail").closest(".auth-field"));
+                    shakeField(emailField);
                     if (authError.message?.toLowerCase().includes("already")) return showErr("هذا البريد مسجل بالفعل.");
                     return showErr("فشل إنشاء الحساب: " + authError.message);
                 }
                 if (!authData.user) { setBtnLoading(btn, false); return showErr("فشل إنشاء الحساب."); }
-                const { error: profileError } = await supabaseClient.from("profiles").insert({
-                    id: authData.user.id,
-                    full_name: name,
-                    national_id: nationalId,
-                    phone: phone,
-                    email: email
-                });
-                if (profileError) {
-                    await supabaseClient.auth.signOut();
-                    setBtnLoading(btn, false);
-                    return showErr("تم إنشاء الحساب لكن حدث خطأ في حفظ البيانات: " + profileError.message);
-                }
                 setBtnLoading(btn, false);
                 if (!authData.session) {
-                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول.", true);
+                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول. سيظل الحساب في انتظار موافقة الإدارة.", true);
                     return;
                 }
-                localStorage.setItem("nova_active_user", JSON.stringify({name, nationalId, email, supabaseId: authData.user.id}));
+                localStorage.setItem("nova_active_user", JSON.stringify({name, email, supabaseId: authData.user.id}));
                 setBtnSuccess(btn);
-                showErr("✅ تم إنشاء الحساب بنجاح! جارٍ الدخول...", true);
+                showErr("✅ تم إنشاء الحساب. جارٍ التحقق من موافقة الإدارة...", true);
                 setTimeout(() => { showMainApp(name); }, 900);
             } catch (err) {
                 console.error(err);
@@ -3852,7 +3825,7 @@ window.switchAuthMode = switchAuthMode;
 
         document.getElementById("loginForm").addEventListener("submit", async function(e) {
             e.preventDefault();
-            const nationalId = document.getElementById("loginNationalId").value.trim();
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
             const password = document.getElementById("loginPassword").value;
             const alertBox = document.getElementById("loginAlert");
             const btn = document.getElementById("loginSubmitBtn");
@@ -3861,57 +3834,25 @@ window.switchAuthMode = switchAuthMode;
                 alertBox.className = "alert-msg" + (ok ? " success" : "");
                 alertBox.style.display = "block";
             };
-            if (!nationalId || !password) {
-                if (!nationalId) shakeField(document.getElementById("loginNationalId").closest(".auth-field"));
+            if (!email || !password) {
+                if (!email) shakeField(document.getElementById("loginEmail").closest(".auth-field"));
                 if (!password) shakeField(document.getElementById("loginPassword").closest(".auth-field"));
-                return showErr("أدخل الرقم القومي وكلمة السر.");
+                return showErr("أدخل البريد الإلكتروني وكلمة السر.");
             }
-            if (!isValidNationalId(nationalId)) {
-                shakeField(document.getElementById("loginNationalId").closest(".auth-field"));
-                return showErr("الرقم القومي يجب أن يبدأ بـ 30 ويكون 14 رقم.");
-            }
-
-            /* ===== استثناء النظام: 12345678 — دخول مباشر بدون Supabase ===== */
-            if (nationalId === NATIONAL_ID_EXCEPTION) {
-                localStorage.setItem("nova_active_user", JSON.stringify({
-                    name: "NOVA Admin",
-                    nationalId: nationalId,
-                    email: "admin@nova.local",
-                    supabaseId: "nova-admin-demo"
-                }));
-                setBtnLoading(btn, false);
-                setBtnSuccess(btn);
-                showErr("✅ مرحباً بك في وضع الإدارة.", true);
-                setTimeout(() => { showMainApp("NOVA Admin"); }, 700);
-                return;
-            }
-
+            if (!isValidEmail(email)) return showErr("أدخل بريدًا إلكترونيًا صحيحًا.");
             showErr("⏳ جارٍ التحقق...");
             alertBox.className = "alert-msg";
             setBtnLoading(btn, true);
             try {
-                const { data: emailResult, error: rpcError } = await supabaseClient.rpc("get_email_by_national_id", { identifier: nationalId });
-                const email = emailResult;
-                if (rpcError) { setBtnLoading(btn, false); return showErr("خطأ في الاتصال بقاعدة البيانات."); }
-                if (!email) {
-                    setBtnLoading(btn, false);
-                    shakeField(document.getElementById("loginNationalId").closest(".auth-field"));
-                    return showErr("الحساب غير موجود.");
-                }
                 const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (authError || !authData || !authData.user) {
                     setBtnLoading(btn, false);
                     shakeField(document.getElementById("loginPassword").closest(".auth-field"));
-                    return showErr("كلمة السر غير صحيحة.");
+                    return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                 }
-                const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", authData.user.id).maybeSingle();
+                const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
                 const displayName = (profile && profile.full_name) ? profile.full_name : email;
-                localStorage.setItem("nova_active_user", JSON.stringify({
-                    name: displayName,
-                    nationalId: nationalId,
-                    email: email,
-                    supabaseId: authData.user.id
-                }));
+                localStorage.setItem("nova_active_user", JSON.stringify({name: displayName, email, supabaseId: authData.user.id}));
                 setBtnLoading(btn, false);
                 setBtnSuccess(btn);
                 setTimeout(() => { showMainApp(displayName); }, 700);
@@ -4007,7 +3948,7 @@ window.switchAuthMode = switchAuthMode;
             setTimeout(() => openSubject('Anatomy'), 420);
         }
 
-        function showMainApp(userName) {
+        function novaEnterApprovedApp(userName) {
             document.getElementById("userInfoDisplay").textContent = userName;
             const overlay = document.getElementById("authOverlay");
             overlay.classList.add("hiding");
@@ -4030,13 +3971,14 @@ window.switchAuthMode = switchAuthMode;
                 alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
                 return;
             }
+            novaAccessReset();
             localStorage.removeItem("nova_active_user");
             const overlay = document.getElementById("authOverlay");
             overlay.style.display = "flex";
             overlay.classList.remove("hiding");
             document.getElementById("userInfoDisplay").innerText = "أهلاً بك";
             switchAuthMode("login");
-            document.getElementById("loginNationalId").value = "";
+            document.getElementById("loginEmail").value = "";
             document.getElementById("loginPassword").value = "";
             document.getElementById("loginAlert").style.display = "none";
             document.getElementById("signupAlert").style.display = "none";
@@ -4463,18 +4405,16 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                     if (cached?.supabaseId !== user.id) cached = null;
                     let profile = null;
                     try {
-                        const result = await supabaseClient.from("profiles").select("full_name,national_id").eq("id", user.id).maybeSingle();
+                        const result = await supabaseClient.from("profiles").select("full_name,email").eq("id", user.id).maybeSingle();
                         if (!result.error) profile = result.data;
                     } catch (error) { console.warn(error); }
                     const name = profile?.full_name || cached?.name || user.email || "Student";
                     localStorage.setItem("nova_active_user", JSON.stringify({
-                        name, nationalId: profile?.national_id || cached?.nationalId || user.id,
-                        email: user.email, supabaseId: user.id
+                        name, email: user.email, supabaseId: user.id
                     }));
-                    overlay.style.display = "none";
                     overlay.removeAttribute("aria-busy");
                     restored = true;
-                    showMainApp(name);
+                    await showMainApp(name);
                 } else {
                     localStorage.removeItem("nova_active_user");
                 }
@@ -4508,5 +4448,15 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     </script>
 <div class="n2-search" id="n2SearchDialog" role="dialog" aria-modal="true" aria-label="Global search"><div class="n2-search-panel"><div class="n2-heading" style="margin:0"><h2>Search NOVA</h2><button class="n2-btn" onclick="n2CloseSearch()">Esc ×</button></div><input id="n2SearchInput" placeholder="Search lecture, subject, block…" oninput="n2Results(this.value)"><div id="n2SearchResults"></div></div></div>
-</body>
+<section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card"><i class="fa-solid fa-shield-halved" style="font-size:3rem;color:var(--gold-primary)"></i><h2 class="na-title">NOVA ACCESS</h2><h3 id="naGateTitle"></h3><p class="na-muted" id="naGateText"></p><div class="na-actions" style="justify-content:center"><button class="na-primary" onclick="showMainApp()">إعادة التحقق</button><button onclick="logout()">تسجيل الخروج</button></div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">NOVA / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
+let naActive=false,naAdmin=false,naUsers=[],naBusy=false;
+function novaAccessReset(){naActive=false;naAdmin=false;document.body.classList.add('nova-locked');document.getElementById('novaAdminButton').hidden=true;document.getElementById('novaAccessGate').hidden=true;novaAdminClose();}
+function novaGate(title,message){novaAccessReset();document.getElementById('authOverlay').style.display='none';document.getElementById('naGateTitle').textContent=title;document.getElementById('naGateText').textContent=message;document.getElementById('novaAccessGate').hidden=false;}
+async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){novaAccessReset();document.getElementById('authOverlay').style.display='flex';return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a||a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة NOVA قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true;document.getElementById('novaAdminButton').hidden=!naAdmin;document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+function novaAdminClose(){document.getElementById('novaAdminPanel').hidden=true;}
+async function novaAdminOpen(){if(!naAdmin)return;const panel=document.getElementById('novaAdminPanel');panel.hidden=false;const msg=document.getElementById('naMessage');msg.textContent='جارٍ التحميل...';const {data,error}=await supabaseClient.rpc('nova_admin_list');if(error){naUsers=[];novaAdminRender();msg.textContent='تعذر تحميل الحسابات: '+error.message;return;}naUsers=data||[];novaAdminRender();msg.textContent='';}
+function novaAdminRender(){const root=document.getElementById('naUsers'),stats=document.getElementById('naStats');root.replaceChildren();stats.replaceChildren();for(const st of ['pending','approved','rejected','blocked']){const d=document.createElement('div');d.className='na-stat';const n=document.createElement('strong');n.textContent=naUsers.filter(u=>u.status===st).length;d.append(n,document.createTextNode(st.toUpperCase()));stats.append(d);}const q=document.getElementById('naSearch').value.toLowerCase(),filter=document.getElementById('naFilter').value;for(const u of naUsers.filter(u=>(filter==='all'||u.status===filter)&&((u.email||'')+' '+(u.full_name||'')).toLowerCase().includes(q))){const row=document.createElement('div');row.className='na-row';const h=document.createElement('strong');h.textContent=u.full_name||u.email;const em=document.createElement('small');em.textContent=u.email;const st=document.createElement('span');st.className='na-tag';st.textContent=(u.is_admin?'ADMIN · ':'')+u.status+(u.expires_at?' · '+new Date(u.expires_at).toLocaleDateString():'');row.append(h,em,st);if(!u.is_admin){const actions=document.createElement('div');actions.className='na-actions';const date=document.createElement('input');date.type='date';date.title='تاريخ انتهاء الصلاحية (اختياري)';if(u.expires_at)date.value=u.expires_at.slice(0,10);actions.append(date);for(const [label,status] of [['اعتماد / تفعيل','approved'],['رفض','rejected'],['إيقاف','blocked'],['إعادة للمراجعة','pending']]){const b=document.createElement('button');b.textContent=label;if(status==='approved')b.className='na-primary';b.onclick=async()=>{if(!confirm(label+' — '+u.email+'؟'))return;b.disabled=true;const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:u.user_id,p_status:status,p_expires:status==='approved'&&date.value?new Date(date.value+'T23:59:59').toISOString():null});if(error){document.getElementById('naMessage').textContent=error.message;b.disabled=false;return;}await novaAdminOpen();};actions.append(b);}row.append(actions);}root.append(row);}if(!root.children.length)root.textContent='لا توجد حسابات مطابقة.';}
+setInterval(()=>{if(naActive||!document.getElementById('novaAccessGate').hidden)showMainApp();},30000);
+window.addEventListener('focus',()=>{if(naActive||!document.getElementById('novaAccessGate').hidden)showMainApp();});
+</script></body>
 </html>
