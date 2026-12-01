@@ -655,34 +655,6 @@
         }
 
         .other-tools { display: flex; flex-direction: column; gap: 2rem; }
-        .gpa-calculator { background: var(--beige-card); border: 1px solid var(--border-gold); border-radius: 24px; padding: 1.8rem 2rem; }
-        .gpa-calculator h3 { color: var(--gold-primary); font-size: 1.5rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
-        .gpa-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 0.8rem; margin-bottom: 1.2rem; }
-        .gpa-input-group { display: flex; flex-direction: column; gap: 2px; }
-        .gpa-input-group label { font-size: 0.78rem; color: var(--beige-light); font-weight: 600; }
-        .gpa-input-group .max-score { font-size: 0.65rem; opacity: 0.7; color: var(--beige-light); }
-        .gpa-input-group .input-with-percent { position: relative; }
-        .gpa-input-group input { padding: 0.55rem 2rem 0.55rem 0.6rem; border-radius: 10px; border: 1.5px solid var(--border-gold); background: rgba(24,22,20,0.6); color: var(--beige-main); font-size: 0.95rem; outline: none; width: 100%; }
-        [data-theme="light"] .gpa-input-group input { background: #F7F4EE; border-color: #E4DCCF; color: #29251F; }
-        .gpa-input-group input:focus { border-color: var(--gold-primary); }
-        .gpa-input-group .percent-sign { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--gold-primary); font-weight: 700; font-size: 0.9rem; pointer-events: none; }
-        .gpa-result { background: rgba(36,32,28,0.5); border-radius: 16px; padding: 1.2rem; margin-top: 1rem; display: none; border: 1px solid var(--border-gold); }
-        [data-theme="light"] .gpa-result { background: #F7F4EE; border-color: #E4DCCF; }
-        .gpa-result .result-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 0.4rem 0; border-bottom: 1px solid var(--border-gold); }
-        .gpa-result .result-row:last-child { border-bottom: none; }
-        .gpa-result .result-label { color: var(--beige-light); font-weight: 600; }
-        .gpa-result .result-value { color: var(--gold-primary); font-weight: 700; font-size: 1.1rem; }
-        .gpa-result .result-value.excellent { color: #2ECC71; }
-        .gpa-result .result-value.very-good { color: #3498DB; }
-        .gpa-result .result-value.good { color: #F1C40F; }
-        .gpa-result .result-value.pass { color: #E67E22; }
-        .gpa-result .result-value.fail { color: var(--error-red); }
-        .gpa-blocks-breakdown { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-gold); }
-        .gpa-blocks-breakdown h4 { color: var(--gold-primary); font-size: 0.9rem; margin-bottom: 0.7rem; font-family: var(--font-ui); }
-        .gpa-block-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; font-family: var(--font-ui); font-size: 0.82rem; border-bottom: 1px solid rgba(212,175,55,0.1); }
-        .gpa-block-row:last-child { border-bottom: none; }
-        .gpa-block-name { color: var(--beige-light); font-weight: 600; }
-        .gpa-block-pct { color: var(--gold-primary); font-weight: 700; }
         .countdown-section { background: var(--beige-card); border: 1px solid var(--border-gold); border-radius: 24px; padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
         .countdown-section h3 { color: var(--gold-primary); font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
         .countdown-timer { display: flex; gap: 1.5rem; font-family: var(--font-english); font-weight: 700; font-size: 1.8rem; color: var(--gold-primary); justify-content: center; flex-wrap: wrap; }
@@ -1706,6 +1678,86 @@
             .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
         }
     </style>
+<script>
+        function triggerFormEntrance(formEl) {
+            if (!formEl) return;
+            const fields = formEl.querySelectorAll(".auth-field");
+            fields.forEach((f, i) => {
+                f.style.animation = "none";
+                void f.offsetHeight;
+                f.style.animation = `authFadeSlide 0.55s cubic-bezier(.22,1,.36,1) ${0.05 + i * 0.07}s both`;
+            });
+            const submit = formEl.querySelector(".auth-submit");
+            if (submit) {
+                submit.style.animation = "none";
+                void submit.offsetHeight;
+                submit.style.animation = `authFadeSlide 0.55s cubic-bezier(.22,1,.36,1) ${0.10 + fields.length * 0.07}s both`;
+            }
+        }
+        function playEntrance() {
+            const overlay = document.getElementById("authOverlay");
+            if (!overlay) return;
+            overlay.classList.remove("entrance");
+            void overlay.offsetWidth;
+            overlay.classList.add("entrance");
+        }
+        function switchAuthMode(mode) {
+            const lf = document.getElementById("loginForm");
+            const sf = document.getElementById("signupForm");
+            const lb = document.getElementById("loginTabBtn");
+            const sb = document.getElementById("signupTabBtn");
+            const ind = document.getElementById("authTabIndicator");
+            const title = document.getElementById("authWelcomeTitle");
+            const sub = document.getElementById("authWelcomeSub");
+            const targetForm = mode === "login" ? lf : sf;
+            const hideForm = mode === "login" ? sf : lf;
+            if (hideForm && hideForm.classList.contains("active")) {
+                hideForm.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+                hideForm.style.opacity = "0";
+                hideForm.style.transform = mode === "login" ? "translateX(-20px)" : "translateX(20px)";
+                setTimeout(() => {
+                    hideForm.classList.remove("active");
+                    hideForm.style.opacity = "";
+                    hideForm.style.transform = "";
+                    hideForm.style.transition = "";
+                    targetForm.classList.add("active");
+                    if (mode === "login") {
+                        lb.classList.add("active"); sb.classList.remove("active");
+                        if (ind) ind.classList.remove("right");
+                        if (title) title.textContent = "Welcome Back";
+                        if (sub) sub.textContent = "سجّل دخولك للمتابعة من حيث توقفت";
+                    } else {
+                        lb.classList.remove("active"); sb.classList.add("active");
+                        if (ind) ind.classList.add("right");
+                        if (title) title.textContent = "Create Account";
+                        if (sub) sub.textContent = "أنشئ حسابك وابدأ رحلتك في NOVA";
+                    }
+                    triggerFormEntrance(targetForm);
+                }, 220);
+            } else {
+                targetForm.classList.add("active");
+                if (mode === "login") {
+                    lb.classList.add("active"); sb.classList.remove("active");
+                    if (ind) ind.classList.remove("right");
+                    if (title) title.textContent = "Welcome Back";
+                    if (sub) sub.textContent = "سجّل دخولك للمتابعة من حيث توقفت";
+                } else {
+                    lb.classList.remove("active"); sb.classList.add("active");
+                    if (ind) ind.classList.add("right");
+                    if (title) title.textContent = "Create Account";
+                    if (sub) sub.textContent = "أنشئ حسابك وابدأ رحلتك في NOVA";
+                }
+                triggerFormEntrance(targetForm);
+            }
+            const loginAlert = document.getElementById("loginAlert");
+            const signupAlert = document.getElementById("signupAlert");
+            if (loginAlert) loginAlert.style.display = "none";
+            if (signupAlert) signupAlert.style.display = "none";
+        }
+
+
+window.switchAuthMode = switchAuthMode;
+</script>
 </head>
 <body>
 
@@ -1891,14 +1943,14 @@
                     <p class="dash-sub">Here's your academic overview — إليك نظرة سريعة على يومك الأكاديمي</p>
                     <div class="dash-hero-badges">
                         <span class="hero-badge"><i class="fa-solid fa-graduation-cap"></i> FOM · EPNU</span>
-                        <span class="hero-badge"><i class="fa-solid fa-layer-group"></i> Block B1</span>
+                        <span class="hero-badge"><i class="fa-solid fa-layer-group"></i> Block B2 — CVS</span>
                         <span class="hero-badge"><i class="fa-solid fa-seedling"></i> بداية الرحلة</span>
                     </div>
                 </div>
             </div>
 
             <div class="dash-stats">
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-book-medical"></i></div><div class="dash-stat-value">B1</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-book-medical"></i></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-chart-line"></i></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="dash-stat-value" id="dashStatMemorized">0/0</div><div class="dash-stat-label">ملفات ذاكرتها</div><div class="dash-stat-desc">Memorized Files</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-file-pen"></i></div><div class="dash-stat-value" id="dashExamValue">—</div><div class="dash-stat-label">الموعد القادم</div><div class="dash-stat-desc">Next Appointment</div></div>
@@ -1954,19 +2006,16 @@
             </div>
             <div class="extra-tab-content active" id="tab1">
                 <div class="grid-container">
-                    <div class="subject-card" onclick="openExtraContent('Skill Lab 1')"><i class="fa-solid fa-user-doctor"></i><h3>Skill Lab 1</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Skill Lab 2')"><i class="fa-solid fa-kit-medical"></i><h3>Skill Lab 2</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Research 1')"><i class="fa-solid fa-book-bookmark"></i><h3>Research 1</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Skill Lab 3')"><i class="fa-solid fa-user-doctor"></i><h3>Skill Lab 3</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Professionalism 1')"><i class="fa-solid fa-user-tie"></i><h3>Professionalism 1</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Skill Lab 4')"><i class="fa-solid fa-kit-medical"></i><h3>Skill Lab 4</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Research 2')"><i class="fa-solid fa-book-bookmark"></i><h3>Research 2</h3></div>
                 </div>
             </div>
             <div class="extra-tab-content" id="tab2">
                 <div class="grid-container">
-                    <div class="subject-card" onclick="openExtraContent('Field 1')"><i class="fa-solid fa-map-location-dot"></i><h3>Field 1</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Field 2')"><i class="fa-solid fa-location-dot"></i><h3>Field 2</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('English')"><i class="fa-solid fa-language"></i><h3>English</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Quality')"><i class="fa-solid fa-award"></i><h3>Quality</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Self Development Skills')"><i class="fa-solid fa-brain"></i><h3>Self Development Skills</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Community Issues')"><i class="fa-solid fa-handshake"></i><h3>Community Issues</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Elective 2')"><i class="fa-solid fa-book-open"></i><h3>Elective 2</h3></div>
+                    <div class="subject-card" onclick="openExtraContent('Elective 3')"><i class="fa-solid fa-book-open"></i><h3>Elective 3</h3></div>
                 </div>
             </div>
         </div>
@@ -1974,12 +2023,10 @@
         <div class="section-content" id="portfolioSection">
             <h2 class="section-title">قسم البورتفوليو (Portfolio)</h2>
             <div class="grid-container">
-                <div class="subject-card" onclick="openPortfolioBlock('B1')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B1</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B4')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B4</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B5')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B5</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B6')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B6</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2 — CVS</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3 — Endocrine &amp; Reproductive</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B4')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B4 — Respiratory</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B5')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B5 — Psychology &amp; Behavior Sciences</h3></div>
             </div>
         </div>
 
@@ -2042,27 +2089,6 @@
                     </div>
                 </div>
 
-                <div class="gpa-calculator">
-                    <h3><i class="fa-solid fa-calculator"></i> حاسبة التقدير التراكمي</h3>
-                    <p style="color: var(--beige-light); margin-bottom: 1rem; font-size: 0.9rem;">اكتب <b style="color:var(--gold-primary)">النسبة المئوية</b> اللي جبتها في كل مادة (من 0% لـ 100%)، والموقع هيحسبلك النسبة الكلية والتقدير بناءً على أوزان الدرجات.</p>
-                    <div class="gpa-input-grid">
-                        <div class="gpa-input-group"><label>Research <span class="max-score">(من 30)</span></label><div class="input-with-percent"><input type="number" id="gpaResearch" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>Skill Lab 1 <span class="max-score">(من 15)</span></label><div class="input-with-percent"><input type="number" id="gpaSkill1" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>Skill Lab 2 <span class="max-score">(من 15)</span></label><div class="input-with-percent"><input type="number" id="gpaSkill2" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B1 <span class="max-score">(من 113)</span></label><div class="input-with-percent"><input type="number" id="gpaB1" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B2 <span class="max-score">(من 180)</span></label><div class="input-with-percent"><input type="number" id="gpaB2" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B3 <span class="max-score">(من 113)</span></label><div class="input-with-percent"><input type="number" id="gpaB3" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B4 <span class="max-score">(من 135)</span></label><div class="input-with-percent"><input type="number" id="gpaB4" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B5 <span class="max-score">(من 135)</span></label><div class="input-with-percent"><input type="number" id="gpaB5" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                        <div class="gpa-input-group"><label>B6 <span class="max-score">(من 113)</span></label><div class="input-with-percent"><input type="number" id="gpaB6" min="0" max="100" step="0.1" placeholder="0" value="0"><span class="percent-sign">%</span></div></div>
-                    </div>
-                    <button class="btn-gold" onclick="calculateGPA()" style="width: auto; padding: 0.7rem 3rem; margin: 0 auto; display: block;">احسب النسبة</button>
-                    <div class="gpa-result" id="gpaResult">
-                        <div class="result-row"><span class="result-label">النسبة المئوية الكلية</span><span class="result-value" id="gpaPercent">0%</span></div>
-                        <div class="result-row"><span class="result-label">التقدير العام</span><span class="result-value" id="gpaGrade">-</span></div>
-                        <div class="gpa-blocks-breakdown" id="gpaBreakdown"></div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -2195,107 +2221,64 @@
 
         const subjectFiles = {
             'Anatomy': {
-                'B1': { 'Data': { 'Lectures': [
-                    { name: 'Lec 1 - name', url: 'Anatomy/B1/Lec1.pdf' },
-                    { name: 'Lec 2 - name', url: 'Anatomy/B1/Lec2.pdf' },
-                    { name: 'Lec 3 - name', url: 'Anatomy/B1/Lec3.pdf' },
-                    { name: 'Lec 4 - name', url: 'Anatomy/B1/Lec4.pdf' }
-                ], 'Prelabs': [
-                    { name: 'Prelab 1 - name', url: 'Anatomy/B1/Prelab1.pdf' },
-                    { name: 'Prelab 2 - name', url: 'Anatomy/B1/Prelab2.pdf' },
-                    { name: 'Prelab 3 - name', url: 'Anatomy/B1/Prelab3.pdf' },
-                    { name: 'Prelab 4 - name', url: 'Anatomy/B1/Prelabb4.pdf' }
-                ], 'Records': [
-                    { name: 'Lec 1', url: 'Anatomy/B1/Record/Lec1.mp3' },
-                    { name: 'Lec 2', url: 'Anatomy/B1/Record/Lec2.mp3' },
-                    { name: 'Lec 3', url: 'Anatomy/B1/Record/Lec1.mp3' },
-                    { name: 'Lec 4', url: 'Anatomy/B1/Record/Lec1.mp3' }
-                ]}, 'From Doctor': [
-                    { name: ' OSPE ', url: 'Anatomy/B1/OSPE.pdf' },
-                    { name: ' EBE (MCQ) ', url: 'Anatomy/B1/MCQ.pdf' },
-                    { name: ' EBE (SEQ) ', url: 'Anatomy/B1/SEQ.pdf' }
-                ], 'Past Exams': [{ name: 'امتحان B1 2024', url: 'files/anatomy/B1/PastExams/exam2024.pdf' }], 'Question Bank': [
-                    { name: 'Question Bank - Anatomy B1', url: 'Anatomy/B1/QuestionBank/QB-Anatomy-B1.pdf' },
-                    { name: 'MCQs - Anatomy B1', url: 'Anatomy/B1/QuestionBank/MCQs-Anatomy-B1.pdf' },
-                    { name: 'SAQs - Anatomy B1', url: 'Anatomy/B1/QuestionBank/SAQs-Anatomy-B1.pdf' }
-                ] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/anatomy/B2/Lectures/lec1.pdf' }, { name: 'محاضرة B2-2', url: 'files/anatomy/B2/Lectures/lec2.pdf' }], 'Prelabs': [{ name: 'Prelab B2-1', url: 'files/anatomy/B2/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/anatomy/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/anatomy/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/anatomy/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/anatomy/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/anatomy/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/anatomy/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/anatomy/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/anatomy/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/anatomy/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/anatomy/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/anatomy/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/anatomy/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/anatomy/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/anatomy/B6/PastExams/exam2024.pdf' }] }
             },
             'Biochemistry': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'كيمياء حيوية - محاضرة 1', url: 'files/biochemistry/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/biochemistry/B1/Prelabs/prelab1.pdf' }], 'Records': [{ name: 'تسجيل 1', url: 'files/biochemistry/B1/Records/rec1.mp3' }] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/biochemistry/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/biochemistry/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/biochemistry/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/biochemistry/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/biochemistry/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/biochemistry/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/biochemistry/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/biochemistry/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/biochemistry/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/biochemistry/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/biochemistry/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/biochemistry/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/biochemistry/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/biochemistry/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/biochemistry/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/biochemistry/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/biochemistry/B6/PastExams/exam2024.pdf' }] }
             },
             'Parasitology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - طفيليات', url: 'files/parasitology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/parasitology/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/parasitology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/parasitology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/parasitology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/parasitology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/parasitology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/parasitology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/parasitology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/parasitology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/parasitology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/parasitology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/parasitology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/parasitology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/parasitology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/parasitology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/parasitology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/parasitology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/parasitology/B6/PastExams/exam2024.pdf' }] }
             },
             'Pathology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - مرضية', url: 'files/pathology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/pathology/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/pathology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/pathology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pathology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pathology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pathology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pathology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pathology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pathology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pathology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pathology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pathology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pathology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pathology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pathology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/pathology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/pathology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/pathology/B6/PastExams/exam2024.pdf' }] }
             },
             'Physiology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - فسيولوجيا', url: 'files/physiology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/physiology/B1/Prelabs/prelab1.pdf' }], 'Records': [{ name: 'تسجيل 1', url: 'files/physiology/B1/Records/rec1.mp3' }] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/physiology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/physiology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/physiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/physiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/physiology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/physiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/physiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/physiology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/physiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/physiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/physiology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/physiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/physiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/physiology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/physiology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/physiology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/physiology/B6/PastExams/exam2024.pdf' }] }
             },
             'Pharmacology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - فارما', url: 'files/pharmacology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/pharmacology/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/pharmacology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/pharmacology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pharmacology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pharmacology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pharmacology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pharmacology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pharmacology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pharmacology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pharmacology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pharmacology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pharmacology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pharmacology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pharmacology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pharmacology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/pharmacology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/pharmacology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/pharmacology/B6/PastExams/exam2024.pdf' }] }
             },
             'Microbiology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - ميكروبيولوجي', url: 'files/microbiology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/microbiology/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/microbiology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/microbiology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/microbiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/microbiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/microbiology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/microbiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/microbiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/microbiology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/microbiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/microbiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/microbiology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/microbiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/microbiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/microbiology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/microbiology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/microbiology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/microbiology/B6/PastExams/exam2024.pdf' }] }
             },
             'Histology': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - هستولوجي', url: 'files/histology/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/histology/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/histology/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/histology/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/histology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/histology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/histology/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/histology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/histology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/histology/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/histology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/histology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/histology/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/histology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/histology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/histology/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/histology/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/histology/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/histology/B6/PastExams/exam2024.pdf' }] }
             },
             'Community': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - مجتمع', url: 'files/community/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/community/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/community/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/community/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/community/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/community/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/community/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/community/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/community/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/community/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/community/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/community/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/community/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/community/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/community/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/community/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/community/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/community/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/community/B6/PastExams/exam2024.pdf' }] }
             },
             'Family': {
-                'B1': { 'Data': { 'Lectures': [{ name: 'محاضرة 1 - عائلة', url: 'files/family/B1/Lectures/lec1.pdf' }], 'Prelabs': [{ name: 'Prelab 1', url: 'files/family/B1/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور', url: 'files/family/B1/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان 2024', url: 'files/family/B1/PastExams/exam2024.pdf' }] },
                 'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/family/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/family/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/family/B2/PastExams/exam2024.pdf' }] },
                 'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/family/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/family/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/family/B3/PastExams/exam2024.pdf' }] },
                 'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/family/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/family/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/family/B4/PastExams/exam2024.pdf' }] },
                 'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/family/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/family/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/family/B5/PastExams/exam2024.pdf' }] },
-                'B6': { 'Data': { 'Lectures': [{ name: 'محاضرة B6-1', url: 'files/family/B6/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B6', url: 'files/family/B6/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B6 2024', url: 'files/family/B6/PastExams/exam2024.pdf' }] }
             }
         };
 
@@ -2308,12 +2291,10 @@
         });
 
         const portfolioFiles = {
-            'B1': { 'general_empty': { name: 'P1 Empty', url: '1th-e.pdf' }, 'general_filled': { name: 'P1 Filled', url: '1th-f.pdf' }, 'formative_unsolved': [{ name: 'F1 Unsolved', url: 'f1-u.pdf' }], 'formative_solved': [{ name: 'F1 Solved', url: 'f1-s.pdf' }], 'incision': [{ name: 'Incision B1', url: 'ia-b1.pdf' }] },
             'B2': { 'general_empty': { name: 'P2 Empty', url: '2th-e.pdf' }, 'general_filled': { name: 'P2 Filled', url: '2th-f.pdf' }, 'formative_unsolved': [{ name: 'F2 Unsolved', url: 'f2-u.pdf' }], 'formative_solved': [{ name: 'F2 Solved', url: 'f2-s.pdf' }], 'incision': [{ name: 'Incision B2', url: 'ia-b2.pdf' }] },
             'B3': { 'general_empty': { name: 'P3 Empty', url: '3th-e.pdf' }, 'general_filled': { name: 'P3 filled', url: '3th-f.pdf' }, 'formative_unsolved': [{ name: 'F3 Unsolved', url: 'f3-u.pdf' }], 'formative_solved': [{ name: 'F3 Solved', url: 'f3-s.pdf' }], 'incision': [{ name: 'Incision B3', url: 'ia-b3.pdf' }] },
             'B4': { 'general_empty': { name: 'P4 Empty', url: '4th-e.pdf' }, 'general_filled': { name: 'P4 Filled', url: '4th-f.pdf' }, 'formative_unsolved': [{ name: 'F4 Unsolved', url: 'f4-u.pdf' }], 'formative_solved': [{ name: 'F4 Solved', url: 'f4-s.pdf' }], 'incision': [{ name: 'Incision B4', url: 'ia-b4.pdf' }] },
             'B5': { 'general_empty': { name: 'P5 Empty', url: '5th-e.pdf' }, 'general_filled': { name: 'P5 Filled', url: '5th-f.pdf' }, 'formative_unsolved': [{ name: 'F5 Unsolved', url: 'f5-u.pdf' }], 'formative_solved': [{ name: 'F5 Solved', url: 'f5-s.pdf' }], 'incision': [{ name: 'Incision B5', url: 'ia-b5.pdf' }] },
-            'B6': { 'general_empty': { name: 'P6 Empty', url: '6th-e.pdf' }, 'general_filled': { name: 'P6 Filled', url: '6th-f.pdf' }, 'formative_unsolved': [{ name: 'F6 Unsolved', url: 'f6-u.pdf' }], 'formative_solved': [{ name: 'F6 Solved', url: 'f6-s.pdf' }], 'incision': [{ name: 'Incision B6', url: 'ia-b6.pdf' }] }
         };
 
         const blockStatusLabels = {
@@ -2333,10 +2314,7 @@
             { id: "community", name: "Community", cover: "community-cover.jpg", fallbackIcon: "fa-users" },
             { id: "family", name: "Family", cover: "family-cover.jpg", fallbackIcon: "fa-people-group" }
         ];
-        const bSubtitles = {
-            1: "Introduction To Medicine", 2: "Man & Environment", 3: "Nutrition & Metabolism",
-            4: "Growth & Development", 5: "Principles of Diseases", 6: "Urinary System"
-        };
+        const bSubtitles = { 2: "CVS", 3: "Endocrine & Reproductive", 4: "Respiratory", 5: "Psychology & Behavior Sciences" };
 
         let currentSubject = "";
         let currentSubjectModal = { subject: '', b: '', type: '', subType: '' };
@@ -2421,7 +2399,7 @@
             let totalFiles = 0, memorized = 0, reviewed = 0;
             const map = getFileStatusMap();
             Object.keys(subjectFiles).forEach(sub => {
-                ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'].forEach(b => {
+                ['B2', 'B3', 'B4', 'B5'].forEach(b => {
                     collectBlockFiles(sub, b).forEach(f => {
                         totalFiles++;
                         const s = map[f.url];
@@ -2446,7 +2424,7 @@
             const cards = container.querySelectorAll('.block-dash-card');
             if (!cards.length) return;
             cards.forEach((card, idx) => {
-                const st = computeBlockStats(currentSubject, idx + 1);
+                const st = computeBlockStats(currentSubject, idx + 2);
                 const fill = card.querySelector('.bd-progress-fill');
                 if (fill) {
                     fill.dataset.target = st.progress;
@@ -2678,7 +2656,7 @@
             renderContinueCard();
         }
         function getLastOpened() {
-            try { const r = localStorage.getItem('nova_last_opened'); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+            try { const r = localStorage.getItem('nova_last_opened'); const item = r ? JSON.parse(r) : null; return item && !/^B(?:1|6)$/i.test(item.block || '') ? item : null; } catch (e) { return null; }
         }
         function formatTimeAgo(ts) {
             if (!ts) return '';
@@ -2717,10 +2695,10 @@
                         <div class="continue-thumb"><i class="fa-solid fa-bone"></i></div>
                         <div class="continue-info">
                             <h3>Anatomy — التشريح</h3>
-                            <span class="continue-block">B1</span>
+                            <span class="continue-block">B2 — CVS</span>
                             <p class="continue-meta">لم تبدأ بعد، ابدأ الآن!</p>
                             <div class="progress-track"><div class="progress-fill" id="dashProgressFill"></div></div>
-                            <div class="progress-meta"><span>Block B1 Progress</span><span id="dashProgressLabel">0%</span></div>
+                            <div class="progress-meta"><span>Block B2 — CVS Progress</span><span id="dashProgressLabel">0%</span></div>
                         </div>
                     </div>
                     <div class="continue-actions">
@@ -2745,7 +2723,7 @@
         }
 
         function getSavedResources() {
-            try { const r = localStorage.getItem('nova_saved_resources'); return r ? JSON.parse(r) : []; } catch (e) { return []; }
+            try { const r = localStorage.getItem('nova_saved_resources'); return (r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); } catch (e) { return []; }
         }
         function saveResourcesList(arr) { localStorage.setItem('nova_saved_resources', JSON.stringify(arr)); }
         function isSaved(url) { return getSavedResources().some(r => r.url === url); }
@@ -3062,51 +3040,6 @@
             startAutoPlay();
         }
 
-        const GPA_ENTRIES = [
-            { id: 'gpaResearch', name: 'Research', max: 30 },
-            { id: 'gpaSkill1', name: 'Skill Lab 1', max: 15 },
-            { id: 'gpaSkill2', name: 'Skill Lab 2', max: 15 },
-            { id: 'gpaB1', name: 'B1', max: 113 },
-            { id: 'gpaB2', name: 'B2', max: 180 },
-            { id: 'gpaB3', name: 'B3', max: 113 },
-            { id: 'gpaB4', name: 'B4', max: 135 },
-            { id: 'gpaB5', name: 'B5', max: 135 },
-            { id: 'gpaB6', name: 'B6', max: 113 }
-        ];
-        function calculateGPA() {
-            const totalMax = GPA_ENTRIES.reduce((sum, e) => sum + e.max, 0);
-            let earnedPoints = 0;
-            let filled = 0;
-            let rows = '';
-            GPA_ENTRIES.forEach(e => {
-                let pct = parseFloat(document.getElementById(e.id).value);
-                if (isNaN(pct)) pct = 0;
-                pct = Math.max(0, Math.min(100, pct));
-                const earned = (pct / 100) * e.max;
-                earnedPoints += earned;
-                if (pct > 0) filled++;
-                rows += `<div class="gpa-block-row">
-                    <span class="gpa-block-name">${e.name} <span style="opacity:0.6;font-size:0.75rem;">(وزن ${e.max})</span></span>
-                    <span class="gpa-block-pct">${pct.toFixed(1)}% → ${earned.toFixed(1)} نقطة</span>
-                </div>`;
-            });
-            const percent = (earnedPoints / totalMax) * 100;
-            let grade='', gradeClass='';
-            if (percent>=85) { grade='امتياز (Excellent)'; gradeClass='excellent'; }
-            else if (percent>=75) { grade='جيد جداً (Very Good)'; gradeClass='very-good'; }
-            else if (percent>=65) { grade='جيد (Good)'; gradeClass='good'; }
-            else if (percent>=57) { grade='مقبول (Pass)'; gradeClass='pass'; }
-            else { grade='راسب (Fail)'; gradeClass='fail'; }
-            document.getElementById('gpaPercent').innerText = `${percent.toFixed(2)}%`;
-            const g = document.getElementById('gpaGrade');
-            g.innerText = grade;
-            g.className = `result-value ${gradeClass}`;
-            document.getElementById('gpaBreakdown').innerHTML = `
-                <h4><i class="fa-solid fa-list-check"></i> تفصيل المواد (${filled}/${GPA_ENTRIES.length} مادة مدخلة)</h4>
-                ${rows}
-            `;
-            document.getElementById('gpaResult').style.display = 'block';
-        }
 
         let _alarmCtx = null;
         function getAlarmCtx() {
@@ -3398,7 +3331,7 @@
             document.getElementById('subjectDetailTitle').innerText = subjectName;
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
-            for (let i = 1; i <= 6; i++) {
+            for (let i = 2; i <= 5; i++) {
                 const stats = computeBlockStats(subjectName, i);
                 const statusInfo = blockStatusLabels[stats.status];
                 const card = document.createElement('div');
@@ -3631,10 +3564,7 @@
                 `).join('')}</ul>`;
             }
 
-            const blockSubs = {
-                'B1': 'Introduction To Medicine', 'B2': 'Man & Environment', 'B3': 'Nutrition & Metabolism',
-                'B4': 'Growth & Development', 'B5': 'Principles of Diseases', 'B6': 'Urinary System'
-            };
+            const blockSubs = Object.fromEntries(Object.entries(bSubtitles).map(([n, name]) => ['B' + n, name]));
             const blockSub = blockSubs[blockName] || 'Portfolio';
 
             let html = '';
@@ -3817,82 +3747,6 @@
             if (wrap) wrap.classList.toggle("visible", show);
             if (reqWrap) reqWrap.classList.toggle("visible", show);
         }
-        function triggerFormEntrance(formEl) {
-            if (!formEl) return;
-            const fields = formEl.querySelectorAll(".auth-field");
-            fields.forEach((f, i) => {
-                f.style.animation = "none";
-                void f.offsetHeight;
-                f.style.animation = `authFadeSlide 0.55s cubic-bezier(.22,1,.36,1) ${0.05 + i * 0.07}s both`;
-            });
-            const submit = formEl.querySelector(".auth-submit");
-            if (submit) {
-                submit.style.animation = "none";
-                void submit.offsetHeight;
-                submit.style.animation = `authFadeSlide 0.55s cubic-bezier(.22,1,.36,1) ${0.10 + fields.length * 0.07}s both`;
-            }
-        }
-        function playEntrance() {
-            const overlay = document.getElementById("authOverlay");
-            if (!overlay) return;
-            overlay.classList.remove("entrance");
-            void overlay.offsetWidth;
-            overlay.classList.add("entrance");
-        }
-        function switchAuthMode(mode) {
-            const lf = document.getElementById("loginForm");
-            const sf = document.getElementById("signupForm");
-            const lb = document.getElementById("loginTabBtn");
-            const sb = document.getElementById("signupTabBtn");
-            const ind = document.getElementById("authTabIndicator");
-            const title = document.getElementById("authWelcomeTitle");
-            const sub = document.getElementById("authWelcomeSub");
-            const targetForm = mode === "login" ? lf : sf;
-            const hideForm = mode === "login" ? sf : lf;
-            if (hideForm && hideForm.classList.contains("active")) {
-                hideForm.style.transition = "opacity 0.25s ease, transform 0.25s ease";
-                hideForm.style.opacity = "0";
-                hideForm.style.transform = mode === "login" ? "translateX(-20px)" : "translateX(20px)";
-                setTimeout(() => {
-                    hideForm.classList.remove("active");
-                    hideForm.style.opacity = "";
-                    hideForm.style.transform = "";
-                    hideForm.style.transition = "";
-                    targetForm.classList.add("active");
-                    if (mode === "login") {
-                        lb.classList.add("active"); sb.classList.remove("active");
-                        if (ind) ind.classList.remove("right");
-                        if (title) title.textContent = "Welcome Back";
-                        if (sub) sub.textContent = "سجّل دخولك للمتابعة من حيث توقفت";
-                    } else {
-                        lb.classList.remove("active"); sb.classList.add("active");
-                        if (ind) ind.classList.add("right");
-                        if (title) title.textContent = "Create Account";
-                        if (sub) sub.textContent = "أنشئ حسابك وابدأ رحلتك في NOVA";
-                    }
-                    triggerFormEntrance(targetForm);
-                }, 220);
-            } else {
-                targetForm.classList.add("active");
-                if (mode === "login") {
-                    lb.classList.add("active"); sb.classList.remove("active");
-                    if (ind) ind.classList.remove("right");
-                    if (title) title.textContent = "Welcome Back";
-                    if (sub) sub.textContent = "سجّل دخولك للمتابعة من حيث توقفت";
-                } else {
-                    lb.classList.remove("active"); sb.classList.add("active");
-                    if (ind) ind.classList.add("right");
-                    if (title) title.textContent = "Create Account";
-                    if (sub) sub.textContent = "أنشئ حسابك وابدأ رحلتك في NOVA";
-                }
-                triggerFormEntrance(targetForm);
-            }
-            const loginAlert = document.getElementById("loginAlert");
-            const signupAlert = document.getElementById("signupAlert");
-            if (loginAlert) loginAlert.style.display = "none";
-            if (signupAlert) signupAlert.style.display = "none";
-        }
-
         document.getElementById("signupForm").addEventListener("submit", async function(e) {
             e.preventDefault();
             const name = document.getElementById("signupName").value.trim();
@@ -4466,7 +4320,7 @@
 
             function attach() {
                 document.querySelectorAll(
-                    '.dash-stat-card, .dash-section-title, .continue-card, .tasks-card, .activity-card, .subject-card, .block-dash-card, .gpa-calculator, .countdown-section, .study-timer-section, .saved-item'
+                    '.dash-stat-card, .dash-section-title, .continue-card, .tasks-card, .activity-card, .subject-card, .block-dash-card, .countdown-section, .study-timer-section, .saved-item'
                 ).forEach(el => {
                     if (!el.classList.contains('reveal-on-scroll')) {
                         el.classList.add('reveal-on-scroll');
