@@ -4464,13 +4464,88 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L-R6C_VpaL0MJR_DLVz-3Q_NbvPiKae";
         const { createClient } = supabase;
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+        // Load published NOVA Admin uploads into the existing student subject/block lists.
+        // Existing hard-coded resources are preserved; only records tagged __novaAdminFile are replaced.
+        async function loadNOVAAdminFiles() {
+            try {
+                const [{ data: rows, error: filesError }, { data: visibleBlocks, error: blocksError }] = await Promise.all([
+                    supabaseClient.from('nova_content_files')
+                        .select('id, block_code, subject_name, category, title, storage_path, is_visible')
+                        .eq('is_visible', true),
+                    supabaseClient.from('nova_content_blocks')
+                        .select('block_code, is_visible')
+                        .eq('is_visible', true)
+                ]);
+                if (filesError) throw filesError;
+                if (blocksError) throw blocksError;
+
+                const allowedBlocks = new Set((visibleBlocks || []).map(b => b.block_code));
+
+                // Clear old injected rows so refreshing never duplicates them.
+                Object.values(subjectFiles).forEach(subject => {
+                    Object.values(subject || {}).forEach(block => {
+                        ['Lectures', 'Prelabs', 'Records'].forEach(category => {
+                            const list = block?.Data?.[category];
+                            if (Array.isArray(list)) block.Data[category] = list.filter(f => !f.__novaAdminFile);
+                        });
+                        ['From Doctor', 'Past Exams'].forEach(category => {
+                            const list = block?.[category];
+                            if (Array.isArray(list)) block[category] = list.filter(f => !f.__novaAdminFile);
+                        });
+                    });
+                });
+
+                for (const row of (rows || [])) {
+                    if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
+                    const subjectName = String(row.subject_name || '').trim();
+                    if (!subjectName || !row.storage_path) continue;
+
+                    const { data: signedData, error: signedError } = await supabaseClient
+                        .storage.from('nova-academic-files')
+                        .createSignedUrl(row.storage_path, 60 * 60);
+                    if (signedError || !signedData?.signedUrl) {
+                        console.warn('NOVA Admin file URL unavailable:', row.title, signedError);
+                        continue;
+                    }
+
+                    if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
+                    if (!subjectFiles[subjectName][row.block_code]) {
+                        subjectFiles[subjectName][row.block_code] = {
+                            'Data': { 'Lectures': [], 'Prelabs': [], 'Records': [] },
+                            'From Doctor': [],
+                            'Past Exams': []
+                        };
+                    }
+                    const blockData = subjectFiles[subjectName][row.block_code];
+                    const file = {
+                        name: row.title,
+                        url: signedData.signedUrl,
+                        __novaAdminFile: true,
+                        __novaAdminFileId: row.id
+                    };
+                    if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
+                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
+                        if (!Array.isArray(blockData.Data[row.category])) blockData.Data[row.category] = [];
+                        blockData.Data[row.category].push(file);
+                    } else if (row.category === 'From Doctor' || row.category === 'Past Exams') {
+                        if (!Array.isArray(blockData[row.category])) blockData[row.category] = [];
+                        blockData[row.category].push(file);
+                    }
+                }
+                console.info('NOVA Admin files loaded for students:', (rows || []).length);
+            } catch (error) {
+                console.error('NOVA Admin content could not be loaded:', error);
+                // Do not block student access if the optional content feed is unavailable.
+            }
+        }
     </script>
 <div class="n2-search" id="n2SearchDialog" role="dialog" aria-modal="true" aria-label="Global search"><div class="n2-search-panel"><div class="n2-heading" style="margin:0"><h2>Search NOVA</h2><button class="n2-btn" onclick="n2CloseSearch()">Esc ×</button></div><input id="n2SearchInput" placeholder="Search lecture, subject, block…" oninput="n2Results(this.value)"><div id="n2SearchResults"></div></div></div>
 <section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card"><i class="fa-solid fa-shield-halved" style="font-size:3rem;color:var(--gold-primary)"></i><h2 class="na-title">NOVA ACCESS</h2><h3 id="naGateTitle"></h3><p class="na-muted" id="naGateText"></p><div class="na-actions" style="justify-content:center"><button class="na-primary" onclick="showMainApp()">إعادة التحقق</button><button onclick="logout()">تسجيل الخروج</button></div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">NOVA / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
 let naActive=false,naAdmin=false,naUsers=[],naBusy=false;
 function novaAccessReset(){naActive=false;naAdmin=false;document.body.classList.add('nova-locked');document.getElementById('novaAdminButton').hidden=true;document.getElementById('novaAccessGate').hidden=true;novaAdminClose();}
 function novaGate(title,message){novaAccessReset();document.getElementById('authOverlay').style.display='none';document.getElementById('naGateTitle').textContent=title;document.getElementById('naGateText').textContent=message;document.getElementById('novaAccessGate').hidden=false;}
-async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){novaAccessReset();document.getElementById('authOverlay').style.display='flex';return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a||a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة NOVA قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true;document.getElementById('novaAdminButton').hidden=!naAdmin;document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){novaAccessReset();document.getElementById('authOverlay').style.display='flex';return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a||a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة NOVA قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true;document.getElementById('novaAdminButton').hidden=!naAdmin;document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 function novaAdminClose(){document.getElementById('novaAdminPanel').hidden=true;}
 async function novaAdminOpen(){if(!naAdmin)return;const panel=document.getElementById('novaAdminPanel');panel.hidden=false;const msg=document.getElementById('naMessage');msg.textContent='جارٍ التحميل...';const {data,error}=await supabaseClient.rpc('nova_admin_list');if(error){naUsers=[];novaAdminRender();msg.textContent='تعذر تحميل الحسابات: '+error.message;return;}naUsers=data||[];novaAdminRender();msg.textContent='';}
 function novaAdminRender(){const root=document.getElementById('naUsers'),stats=document.getElementById('naStats');root.replaceChildren();stats.replaceChildren();for(const st of ['pending','approved','rejected','blocked']){const d=document.createElement('div');d.className='na-stat';const n=document.createElement('strong');n.textContent=naUsers.filter(u=>u.status===st).length;d.append(n,document.createTextNode(st.toUpperCase()));stats.append(d);}const q=document.getElementById('naSearch').value.toLowerCase(),filter=document.getElementById('naFilter').value;for(const u of naUsers.filter(u=>(filter==='all'||u.status===filter)&&((u.email||'')+' '+(u.full_name||'')).toLowerCase().includes(q))){const row=document.createElement('div');row.className='na-row';const h=document.createElement('strong');h.textContent=u.full_name||u.email;const em=document.createElement('small');em.textContent=u.email;const st=document.createElement('span');st.className='na-tag';st.textContent=(u.is_admin?'ADMIN · ':'')+u.status+(u.expires_at?' · '+new Date(u.expires_at).toLocaleDateString():'');row.append(h,em,st);if(!u.is_admin){const actions=document.createElement('div');actions.className='na-actions';const date=document.createElement('input');date.type='date';date.title='تاريخ انتهاء الصلاحية (اختياري)';if(u.expires_at)date.value=u.expires_at.slice(0,10);actions.append(date);for(const [label,status] of [['اعتماد / تفعيل','approved'],['رفض','rejected'],['إيقاف','blocked'],['إعادة للمراجعة','pending']]){const b=document.createElement('button');b.textContent=label;if(status==='approved')b.className='na-primary';b.onclick=async()=>{if(!confirm(label+' — '+u.email+'؟'))return;b.disabled=true;const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:u.user_id,p_status:status,p_expires:status==='approved'&&date.value?new Date(date.value+'T23:59:59').toISOString():null});if(error){document.getElementById('naMessage').textContent=error.message;b.disabled=false;return;}await novaAdminOpen();};actions.append(b);}row.append(actions);}root.append(row);}if(!root.children.length)root.textContent='لا توجد حسابات مطابقة.';}
