@@ -1684,7 +1684,17 @@
         }
         #authOverlay[aria-busy="true"] .auth-container { visibility: hidden; }
         #authOverlay[aria-busy="true"]::after { content: "جارٍ استرجاع جلسة الدخول..."; position: absolute; z-index: 10; color: var(--gold-primary); font-weight: 700; }
-    </style>
+    
+/* NOVA 2.0 | design system */
+:root{--bg-black:#0c0e11;--card-black:#111418;--beige-card:#15181d;--beige-main:#f2efe8;--beige-light:#a7a8ad;--gold-primary:#d9b96c;--gold-secondary:#b89a56;--border-gold:rgba(217,185,108,.18)}
+[data-theme="light"]{--bg-black:#f5f3ef;--card-black:#fff;--beige-card:#fff;--beige-main:#242729;--beige-light:#656970;--border-gold:#e5ded0;--gold-primary:#9c762b}
+body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px clamp(18px,4vw,56px);background:var(--card-black);box-shadow:none} header::after,footer::after{display:none!important}.brand-title{font-size:1.35rem;letter-spacing:5px}.site-logo{width:40px;height:40px;box-shadow:none}.container{max-width:1360px;margin:26px auto;padding:0 clamp(16px,4vw,44px)}
+.nav-tabs{gap:5px;padding:6px;border:1px solid var(--border-gold);border-radius:16px;background:var(--card-black);margin-bottom:28px;flex-wrap:nowrap;overflow:auto}.tab-btn{flex:1;background:transparent;border:0;border-radius:11px;box-shadow:none!important;transform:none!important;padding:12px 15px;font-size:.83rem;color:var(--beige-light)}.tab-btn.active,.tab-btn:hover{background:rgba(217,185,108,.12);color:var(--gold-primary)}
+.n2-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#171a20,#222119);border:1px solid #51452e;border-radius:24px;padding:clamp(25px,5vw,54px);min-height:250px;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#f5f0e6}.n2-hero-copy{position:relative;z-index:1;max-width:650px}.n2-kicker{font:600 11px var(--font-ui);letter-spacing:3px;color:#d9b96c;text-transform:uppercase}.n2-hero h1{font:700 clamp(30px,4.5vw,55px)/1.13 var(--font-ui);letter-spacing:-1.5px;margin:15px 0}.n2-hero p{font:400 14px/1.7 var(--font-ui);color:#b7b3aa}.n2-art{width:34%;max-width:350px;position:absolute;right:3%;opacity:.75;z-index:-1}.n2-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.n2-btn{cursor:pointer;border:1px solid var(--border-gold);color:var(--beige-main);background:var(--beige-card);border-radius:10px;padding:10px 15px;font-weight:700;font-size:.85rem;transition:.2s}.n2-btn:hover{border-color:var(--gold-primary);transform:translateY(-1px)}.n2-primary{background:#d9b96c;color:#17140e;border-color:#d9b96c}.n2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 30px;direction:ltr}.n2-card{background:var(--beige-card);border:1px solid var(--border-gold);border-radius:17px;padding:20px;min-width:0;box-shadow:none}.n2-card i{color:var(--gold-primary)}.n2-card h3{font:700 27px var(--font-ui);margin:16px 0 5px;color:var(--beige-main)}.n2-muted{color:var(--beige-light);font:400 12px/1.65 var(--font-ui)}.n2-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px;direction:ltr}.n2-heading h2{font:700 20px var(--font-ui)}.n2-block{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:12px;color:var(--beige-main);transition:.2s}.n2-block:hover{border-color:var(--gold-primary);transform:translateY(-3px)}.n2-block b{font:600 15px/1.4 var(--font-ui)}.n2-block i{font-size:26px}.n2-track{height:5px;border-radius:6px;background:rgba(150,150,150,.18);overflow:hidden}.n2-track span{display:block;height:100%;background:var(--gold-primary)}.n2-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;direction:ltr}.n2-resume h3{font:600 19px var(--font-ui);margin:5px 0}.n2-work{display:grid;grid-template-columns:1fr 1fr;gap:16px}.n2-work textarea,.n2-work input,.n2-search input,.n2-note textarea{width:100%;background:var(--bg-black);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:12px;outline:none;margin:8px 0;resize:vertical}.n2-list{display:grid;gap:8px;margin-top:12px}.n2-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border-gold);padding:10px 0;overflow-wrap:anywhere}.n2-search{position:fixed;inset:0;z-index:10000;background:#0009;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px;backdrop-filter:blur(6px)}.n2-search.open{display:flex}.n2-search-panel{width:min(680px,100%);max-height:75vh;overflow:auto;background:var(--card-black);border:1px solid var(--border-gold);border-radius:20px;padding:22px}.n2-search-result{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--border-gold);color:var(--beige-main);padding:13px;cursor:pointer}.n2-search-result:hover{background:rgba(217,185,108,.1)}.n2-note{padding:12px;background:var(--card-black);display:none}.n2-note.open{display:block}.n2-note textarea{height:100px}.n2-focus .pdf-viewer-toolbar{opacity:.35}.n2-focus .pdf-viewer-toolbar:hover,.n2-focus .pdf-viewer-toolbar:focus-within{opacity:1}.n2-home-legacy{margin-top:30px}.n2-home-legacy summary{cursor:pointer;color:var(--beige-light);margin:12px 0}.n2-hero,.n2-card{animation:n2appear .35s ease-out both}@keyframes n2appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.dash-hero,.dash-stat-card,.tasks-card,.continue-card,.activity-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.dash-hero{background:var(--beige-card)!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
+@media(max-width:850px){.n2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.n2-work{grid-template-columns:1fr}.n2-art{opacity:.28;width:55%}.n2-hero{min-height:230px}.nav-tabs{position:sticky;top:0;z-index:90}.n2-search-key{display:none}}@media(max-width:480px){.n2-card{padding:14px}.n2-resume{align-items:flex-start;flex-direction:column}.n2-hero h1{font-size:31px}.n2-grid{gap:9px}.n2-hero{padding:23px}.user-control{gap:5px}.n2-hero-actions{gap:7px}.n2-btn{padding:8px 11px}.n2-header-search span{display:none}}@media(prefers-reduced-motion:reduce){.n2-hero,.n2-card{animation:none}.n2-btn,.n2-block{transition:none}}
+
+</style>
 <script>
         function triggerFormEntrance(formEl) {
             if (!formEl) return;
@@ -1899,6 +1909,7 @@ window.switchAuthMode = switchAuthMode;
         </div>
         <span class="user-info" id="userInfoDisplay">أهلاً بك</span>
     </div>
+    <button class="theme-toggle n2-header-search" onclick="n2Search()" title="بحث شامل"><i class="fa-solid fa-magnifying-glass"></i> <span class="n2-search-key">Ctrl K</span></button>
     <button class="theme-toggle" onclick="toggleTheme()" title="تبديل السمة"><i class="fa-solid fa-moon"></i></button>
     <button class="logout-btn" onclick="logout()">خروج <i class="fa-solid fa-right-from-bracket"></i></button>
 </div>
@@ -1913,11 +1924,13 @@ window.switchAuthMode = switchAuthMode;
             <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
             <button class="tab-btn" onclick="showSection('saved', this)"><i class="fa-solid fa-star"></i> المحفوظات</button>
             <button class="tab-btn" onclick="showSection('other', this)"><i class="fa-solid fa-toolbox"></i> أخرى</button>
+            <button class="tab-btn" onclick="showSection('workspace', this)"><i class="fa-solid fa-brain"></i> Study</button>
         </div>
 
         <div class="loader" id="globalLoader"></div>
 
-        <div class="section-content active" id="homeSection">
+        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">NOVA / Medical learning</div><h1>Excellence starts here.</h1><p id="n2Welcome">Your knowledge. Your progress. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button><button class="n2-btn" onclick="showSection('workspace')">Study workspace</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
+<div class="n2-grid" id="n2Metrics"></div><div class="n2-heading"><h2>Continue your journey</h2><button class="n2-btn" onclick="showSection('dashboard')">My dashboard</button></div><div class="n2-card n2-resume" id="n2Resume"></div><div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div><details class="n2-home-legacy"><summary>إعلانات المنصة ومعلومات الجلسة</summary>
             <div class="carousel-container" id="mainCarousel">
                 <div class="carousel-slides" id="carouselSlides">
                     <div class="carousel-slide active" data-index="0"><img src="banner.jpg" alt="Slide 1"></div>
@@ -1936,8 +1949,9 @@ window.switchAuthMode = switchAuthMode;
             <div class="contact-btn-wrapper">
                 <a href="https://wa.me/201098919599" target="_blank" class="contact-btn"><i class="fa-brands fa-whatsapp"></i> تواصل</a>
             </div>
-        </div>
+        </details></div>
 
+        <div class="section-content" id="workspaceSection"><div class="n2-heading"><h2>Study workspace</h2><span class="n2-muted">Your personal learning space</span></div><div class="n2-work"><section class="n2-card"><h2>Smart revision</h2><p class="n2-muted">المراجعات المستحقة للملفات التي درستها.</p><div id="n2Reviews" class="n2-list"></div></section><section class="n2-card"><h2>Flashcards</h2><form onsubmit="n2AddCard(event)"><input id="n2Question" placeholder="Question" required><input id="n2Answer" placeholder="Answer" required><button class="n2-btn n2-primary">Add flashcard</button></form><div id="n2Cards" class="n2-list"></div></section><section class="n2-card"><h2>Personal notes</h2><div id="n2Notes" class="n2-list"></div></section><section class="n2-card"><h2>Study planner</h2><p class="n2-muted">نظّم يومك باستخدام مهامك ومواعيدك الحالية.</p><div class="n2-list"><button class="n2-btn" onclick="showSection('dashboard')">Today’s tasks</button><button class="n2-btn" onclick="showSection('other')">Appointments & focus timer</button><button class="n2-btn" onclick="showSection('saved')">Saved resources</button></div></section></div></div>
         <div class="section-content" id="dashboardSection">
             <div class="dash-hero">
                 <svg class="dash-hero-art" viewBox="0 0 360 360" fill="none" stroke="#D4AF37" stroke-width="1.1" aria-hidden="true">
@@ -1961,8 +1975,8 @@ window.switchAuthMode = switchAuthMode;
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-chart-line"></i></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="dash-stat-value" id="dashStatMemorized">0/0</div><div class="dash-stat-label">ملفات ذاكرتها</div><div class="dash-stat-desc">Memorized Files</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-file-pen"></i></div><div class="dash-stat-value" id="dashExamValue">—</div><div class="dash-stat-label">الموعد القادم</div><div class="dash-stat-desc">Next Appointment</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-fire"></i></div><div class="dash-stat-value">0</div><div class="dash-stat-label">سلسلة المذاكرة</div><div class="dash-stat-desc">Study Streak · أيام</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-star"></i></div><div class="dash-stat-value">0</div><div class="dash-stat-label">نقاط NOVA</div><div class="dash-stat-desc">NOVA Points</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-fire"></i></div><div class="dash-stat-value" id="n2DashStreak">0</div><div class="dash-stat-label">سلسلة المذاكرة</div><div class="dash-stat-desc">Study Streak · أيام</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-star"></i></div><div class="dash-stat-value" id="n2DashFocus">0</div><div class="dash-stat-label">دقائق التركيز</div><div class="dash-stat-desc">Focus minutes</div></div>
             </div>
 
             <div class="dash-main-grid">
@@ -2173,10 +2187,10 @@ window.switchAuthMode = switchAuthMode;
                     <button class="pdf-tool-btn status-reviewed"  id="pdfRevBtn" onclick="pdfToggleStatus('reviewed')"  title="راجعته"><i class="fa-regular fa-square-check"></i> مراجعة</button>
                     <button class="pdf-tool-btn" id="pdfBookmarkBtn" onclick="pdfToggleBookmark()" title="حفظ"><i class="fa-regular fa-star"></i></button>
                     <button class="pdf-tool-btn" id="pdfCompleteBtn" onclick="pdfToggleComplete()" title="إكمال"><i class="fa-regular fa-circle-check"></i></button>
-                    <button class="pdf-tool-btn" onclick="closePDFViewer()" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+                    <button class="pdf-tool-btn" onclick="n2NoteToggle()" title="ملاحظات"><i class="fa-solid fa-pen"></i> Notes</button><button class="pdf-tool-btn" onclick="document.getElementById('pdfViewerModal').classList.toggle('n2-focus')" title="Focus"><i class="fa-solid fa-expand"></i></button><button class="pdf-tool-btn" onclick="closePDFViewer()" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-            <div class="pdf-frame-wrap"><iframe class="pdf-frame" id="pdfFrame" src=""></iframe></div>
+            <div class="n2-note" id="n2NotePanel"><label for="n2LectureNote">ملاحظات المحاضرة</label><textarea id="n2LectureNote" placeholder="اكتب ملاحظاتك هنا..."></textarea><button class="n2-btn n2-primary" onclick="n2SaveNote()">حفظ الملاحظات</button></div><div class="pdf-frame-wrap"><iframe class="pdf-frame" id="pdfFrame" src=""></iframe></div>
         </div>
     </div>
 
@@ -2659,11 +2673,11 @@ window.switchAuthMode = switchAuthMode;
 
         function setLastOpened(file) {
             const data = { ...file, timestamp: Date.now() };
-            localStorage.setItem('nova_last_opened', JSON.stringify(data));
+            localStorage.setItem('nova_last_opened:'+getUserKey(), JSON.stringify(data));
             renderContinueCard();
         }
         function getLastOpened() {
-            try { const r = localStorage.getItem('nova_last_opened'); const item = r ? JSON.parse(r) : null; return item && !/^B(?:1|6)$/i.test(item.block || '') ? item : null; } catch (e) { return null; }
+            try { const r = localStorage.getItem('nova_last_opened:'+getUserKey()); const item = r ? JSON.parse(r) : null; return item && !/^B(?:1|6)$/i.test(item.block || '') ? item : null; } catch (e) { return null; }
         }
         function formatTimeAgo(ts) {
             if (!ts) return '';
@@ -3279,7 +3293,7 @@ window.switchAuthMode = switchAuthMode;
             initCardTilt();
 
             const ts = document.getElementById('totalSubjects'); if (ts) ts.innerText = filtered.length;
-            const tf = document.getElementById('totalFiles');    if (tf) tf.innerText = filtered.length * 6;
+            const tf = document.getElementById('totalFiles');    if (tf) tf.innerText = computeOverallStats().totalFiles;
         }
 
         function initCardTilt() {
@@ -3513,7 +3527,7 @@ window.switchAuthMode = switchAuthMode;
             setTimeout(() => {
                 document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
                 const sectionMap = {
-                    'dashboard': 'dashboardSection', 'home': 'homeSection', 'core': 'coreSection',
+                    'workspace': 'workspaceSection', 'dashboard': 'dashboardSection', 'home': 'homeSection', 'core': 'coreSection',
                     'extra': 'extraSection', 'portfolio': 'portfolioSection', 'saved': 'savedSection', 'other': 'otherSection'
                 };
                 const targetId = sectionMap[section] || 'homeSection';
@@ -3524,6 +3538,8 @@ window.switchAuthMode = switchAuthMode;
                     renderCoreSubjects();
                 }
                 if (section === 'dashboard') renderDashboard();
+                if (section === 'home') n2Home();
+                if (section === 'workspace') n2Workspace();
                 if (section === 'saved') renderSavedSection();
                 if (section === 'other') renderTimer();
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -3977,6 +3993,7 @@ window.switchAuthMode = switchAuthMode;
             }
             const elEn = document.getElementById('dashUserName'); if (elEn) elEn.innerText = nameEn;
             const elAr = document.getElementById('dashUserNameAr'); if (elAr) elAr.innerText = nameAr;
+            document.getElementById("n2DashStreak").textContent=n2Streak();document.getElementById("n2DashFocus").textContent=loadTimerStats().minutes;
             renderDashTasks();
             renderDashActivity();
             renderContinueCard();
@@ -4041,7 +4058,7 @@ window.switchAuthMode = switchAuthMode;
         }
         function updateStats() {
             const ts = document.getElementById("totalSubjects"); if (ts) ts.innerText = coreSubjects.length;
-            const tf = document.getElementById("totalFiles"); if (tf) tf.innerText = coreSubjects.length * 6;
+            const tf = document.getElementById("totalFiles"); if (tf) tf.innerText = computeOverallStats().totalFiles;
         }
         function toggleTheme() {
             const html = document.documentElement;
@@ -4413,6 +4430,26 @@ window.switchAuthMode = switchAuthMode;
             document.addEventListener('keydown', tryUnlock, true);
         })();
 
+
+function n2Get(k, fallback){try{return JSON.parse(localStorage.getItem('nova2:'+getUserKey()+':'+k))??fallback}catch(e){return fallback}}
+function n2Set(k,v){localStorage.setItem('nova2:'+getUserKey()+':'+k,JSON.stringify(v))}
+function n2Day(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(day)){days.push(day);n2Set('days',days)}}
+function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
+function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
+function n2Open(f){n2CloseSearch();if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
+function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].map((b,i)=>{let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${pct}% complete · Browse resources →</span></button>`}).join('')}
+function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
+function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
+function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Study workspace','workspace'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
+function n2NoteToggle(){const p=document.getElementById('n2NotePanel');p.classList.toggle('open');if(pdfCurrentFile)document.getElementById('n2LectureNote').value=n2Get('notes',{})[pdfCurrentFile.url]?.text||''}
+function n2SaveNote(){if(!pdfCurrentFile)return;const notes=n2Get('notes',{});notes[pdfCurrentFile.url]={...pdfCurrentFile,text:document.getElementById('n2LectureNote').value};n2Set('notes',notes);n2MarkDay();if(window.novaToast)window.novaToast('تم حفظ الملاحظات','success',1800)}
+function n2AddCard(e){e.preventDefault();const q=document.getElementById('n2Question'),a=document.getElementById('n2Answer'),cards=n2Get('cards',[]);cards.push({q:q.value.trim(),a:a.value.trim(),due:Date.now(),step:0});n2Set('cards',cards);q.value=a.value='';n2Workspace()}
+function n2Workspace(){const files=n2Files(),status=getFileStatusMap(),reviews=n2Get('reviews',{}),now=Date.now();const r=document.getElementById('n2Reviews');r.replaceChildren();let due=files.filter(f=>status[f.url]?.memorized&&(!reviews[f.url]||reviews[f.url]<=now));for(const f of due){const row=document.createElement('div');row.className='n2-item';const label=document.createElement('span');label.textContent=f.name+' · '+f.subject;const b=document.createElement('button');b.className='n2-btn';b.textContent='فتح';b.onclick=()=>n2Open(f);const done=document.createElement('button');done.className='n2-btn';done.textContent='تمت المراجعة';done.onclick=()=>{reviews[f.url]=Date.now()+3*86400000;n2Set('reviews',reviews);n2MarkDay();n2Workspace()};row.append(label,b,done);r.append(row)}if(!due.length)r.textContent='لا توجد مراجعات مستحقة الآن. علّم الملفات التي ذاكرتها لتظهر هنا.';const c=document.getElementById('n2Cards');c.replaceChildren();const cards=n2Get('cards',[]);cards.forEach((f,i)=>{const row=document.createElement('div');row.className='n2-card';const q=document.createElement('p');q.textContent=f.q;const ans=document.createElement('p');ans.textContent=f.a;ans.hidden=true;const b=document.createElement('button');b.className='n2-btn';b.textContent='Reveal';b.onclick=()=>{ans.hidden=!ans.hidden};const ok=document.createElement('button');ok.className='n2-btn';ok.textContent='Known';ok.onclick=()=>{f.step=(f.step||0)+1;f.due=Date.now()+[1,3,7,14][Math.min(f.step-1,3)]*86400000;n2Set('cards',cards);n2MarkDay();n2Workspace()};const del=document.createElement('button');del.className='n2-btn';del.textContent='Delete';del.onclick=()=>{cards.splice(i,1);n2Set('cards',cards);n2Workspace()};const d=document.createElement('small');d.textContent=f.due<=now?'Due now':new Date(f.due).toLocaleDateString();row.append(q,ans,b,ok,del,d);c.append(row)});if(!cards.length)c.textContent='ابدأ بإنشاء كارت للمراجعة.';const notes=document.getElementById('n2Notes');notes.replaceChildren();for(const f of Object.values(n2Get('notes',{}))){const row=document.createElement('div');row.className='n2-card';const title=document.createElement('strong');title.textContent=f.name;const t=document.createElement('p');t.textContent=f.text;t.style.whiteSpace='pre-wrap';const b=document.createElement('button');b.className='n2-btn';b.textContent='Open lecture';b.onclick=()=>n2Open(f);row.append(title,t,b);notes.append(row)}if(!notes.children.length)notes.textContent='افتح محاضرة واضغط Notes لحفظ ملاحظاتك.'}
+const n2OriginalLast=setLastOpened;setLastOpened=function(f){n2MarkDay();n2OriginalLast(f);const p=document.getElementById('n2NotePanel');if(p){p.classList.remove('open');document.getElementById('n2LectureNote').value=''}n2Home()};
+const n2OriginalStatus=toggleFileStatus;toggleFileStatus=function(...a){n2OriginalStatus(...a);n2MarkDay();n2Home()};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();n2Search()}if(e.key==='Escape')n2CloseSearch()});
+
         window.onload = async function() {
             const overlay = document.getElementById("authOverlay");
             let restored = false;
@@ -4470,5 +4507,6 @@ window.switchAuthMode = switchAuthMode;
         const { createClient } = supabase;
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     </script>
+<div class="n2-search" id="n2SearchDialog" role="dialog" aria-modal="true" aria-label="Global search"><div class="n2-search-panel"><div class="n2-heading" style="margin:0"><h2>Search NOVA</h2><button class="n2-btn" onclick="n2CloseSearch()">Esc ×</button></div><input id="n2SearchInput" placeholder="Search lecture, subject, block…" oninput="n2Results(this.value)"><div id="n2SearchResults"></div></div></div>
 </body>
 </html>
