@@ -1677,6 +1677,8 @@
             .brand-title { animation: none !important; transition: none !important; }
             .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
         }
+        #authOverlay[aria-busy="true"] .auth-container { visibility: hidden; }
+        #authOverlay[aria-busy="true"]::after { content: "جارٍ استرجاع جلسة الدخول..."; position: absolute; z-index: 10; color: var(--gold-primary); font-weight: 700; }
     </style>
 <script>
         function triggerFormEntrance(formEl) {
@@ -1772,7 +1774,7 @@ window.switchAuthMode = switchAuthMode;
 
     <div class="bg-animation"></div>
 
-    <div class="auth-overlay entrance" id="authOverlay">
+    <div class="auth-overlay entrance" id="authOverlay" aria-busy="true">
         <canvas class="auth-particles" id="authParticles"></canvas>
         <div class="auth-parallax-layer" id="authParallaxLayer">
             <div class="auth-orb auth-orb-1"></div>
@@ -3796,6 +3798,11 @@ window.switchAuthMode = switchAuthMode;
                     return showErr("تم إنشاء الحساب لكن حدث خطأ في حفظ البيانات: " + profileError.message);
                 }
                 setBtnLoading(btn, false);
+                if (!authData.session) {
+                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول.", true);
+                    return;
+                }
+                localStorage.setItem("nova_active_user", JSON.stringify({name, nationalId, email, supabaseId: authData.user.id}));
                 setBtnSuccess(btn);
                 showErr("✅ تم إنشاء الحساب بنجاح! جارٍ الدخول...", true);
                 setTimeout(() => { showMainApp(name); }, 900);
@@ -3963,7 +3970,7 @@ window.switchAuthMode = switchAuthMode;
         }
 
         function showMainApp(userName) {
-            document.getElementById("userInfoDisplay").innerHTML = userName;
+            document.getElementById("userInfoDisplay").textContent = userName;
             const overlay = document.getElementById("authOverlay");
             overlay.classList.add("hiding");
             setTimeout(() => {
@@ -3976,7 +3983,15 @@ window.switchAuthMode = switchAuthMode;
             updateStats();
             renderTimer();
         }
-        function logout() {
+        async function logout() {
+            try {
+                const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
+                if (error) throw error;
+            } catch (error) {
+                console.error(error);
+                alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+                return;
+            }
             localStorage.removeItem("nova_active_user");
             const overlay = document.getElementById("authOverlay");
             overlay.style.display = "flex";
@@ -4377,13 +4392,44 @@ window.switchAuthMode = switchAuthMode;
             document.addEventListener('keydown', tryUnlock, true);
         })();
 
-        window.onload = function() {
-            loadPdfCompleted();
-            playEntrance();
+        window.onload = async function() {
+            const overlay = document.getElementById("authOverlay");
+            let restored = false;
             try {
-                const activeUser = JSON.parse(localStorage.getItem("nova_active_user"));
-                if (activeUser && activeUser.name) showMainApp(activeUser.name);
-            } catch (e) { console.error(e); }
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                const user = data.session?.user;
+                if (user) {
+                    let cached = null;
+                    try { cached = JSON.parse(localStorage.getItem("nova_active_user")); } catch (_) {}
+                    if (cached?.supabaseId !== user.id) cached = null;
+                    let profile = null;
+                    try {
+                        const result = await supabaseClient.from("profiles").select("full_name,national_id").eq("id", user.id).maybeSingle();
+                        if (!result.error) profile = result.data;
+                    } catch (error) { console.warn(error); }
+                    const name = profile?.full_name || cached?.name || user.email || "Student";
+                    localStorage.setItem("nova_active_user", JSON.stringify({
+                        name, nationalId: profile?.national_id || cached?.nationalId || user.id,
+                        email: user.email, supabaseId: user.id
+                    }));
+                    overlay.style.display = "none";
+                    overlay.removeAttribute("aria-busy");
+                    restored = true;
+                    showMainApp(name);
+                } else {
+                    localStorage.removeItem("nova_active_user");
+                }
+            } catch (error) {
+                console.error("Session restoration failed", error);
+                const msg = document.getElementById("loginAlert");
+                msg.textContent = "تعذر استرجاع الجلسة. تحقق من الاتصال ثم أعد المحاولة.";
+                msg.style.display = "block";
+            } finally {
+                overlay.removeAttribute("aria-busy");
+                if (!restored) playEntrance();
+            }
+            loadPdfCompleted();
             renderCoreSubjects();
             updateStats();
             initCarousel();
@@ -4401,7 +4447,7 @@ window.switchAuthMode = switchAuthMode;
         const SUPABASE_URL = "https://pyfdeyriireqzrlaiajw.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L-R6C_VpaL0MJR_DLVz-3Q_NbvPiKae";
         const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     </script>
 </body>
 </html>
