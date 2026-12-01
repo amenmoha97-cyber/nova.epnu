@@ -469,8 +469,8 @@
             .pwd-requirements { font-size: 0.65rem; gap: 4px 9px; }
         }
 
-        header { background: var(--card-black); border-bottom: 1px solid var(--border-gold); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(6px); }
-        [data-theme="light"] header { border-bottom-color: #E4DCCF; }
+        er { background: var(--card-black); border-bottom: 1px solid var(--border-gold); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(6px); }
+        [data-theme="light"] er { border-bottom-color: #E4DCCF; }
         .logo-container { display: flex; align-items: center; gap: 14px; }
         .site-logo { width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--gold-primary); object-fit: cover; box-shadow: 0 0 18px rgba(212,175,55,0.2); }
         .brand-title { color: var(--gold-primary); font-size: 1.8rem; font-family: var(--font-english); font-weight: 700; letter-spacing: 2px; }
@@ -725,7 +725,7 @@
         [data-theme="light"] .block-dash-card { background: #FFFCF7; }
         .block-dash-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold-primary), transparent); opacity: 0.55; }
         .block-dash-card:hover { border-color: var(--gold-primary); transform: translateY(-5px); box-shadow: 0 18px 42px rgba(212,175,55,0.18); }
-        .bd-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .bd-er { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
         .bd-block-name { font-family: var(--font-ui); font-size: 1.45rem; font-weight: 800; color: var(--gold-primary); line-height: 1.05; }
         .bd-block-subtitle { font-size: 0.78rem; color: var(--beige-light); opacity: 0.85; margin-top: 0.3rem; font-family: var(--font-ui); }
         .bd-status { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-ui); font-size: 0.65rem; font-weight: 700; padding: 0.28rem 0.7rem; border-radius: 20px; white-space: nowrap; }
@@ -953,7 +953,7 @@
         .saved-item { background: var(--beige-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; transition: 0.3s; }
         [data-theme="light"] .saved-item { background: #FFFCF7; }
         .saved-item:hover { border-color: var(--gold-primary); transform: translateY(-3px); box-shadow: 0 10px 24px rgba(212,175,55,0.15); }
-        .saved-item-head { display: flex; align-items: center; gap: 10px; }
+        .saved-item- { display: flex; align-items: center; gap: 10px; }
         .saved-item-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(212,175,55,0.1); border: 1px solid var(--border-gold); color: var(--gold-primary); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
         .saved-item-info { flex: 1; min-width: 0; }
         .saved-item-title { font-size: 0.9rem; font-weight: 700; color: var(--beige-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -997,7 +997,7 @@
         .pdf-frame-wrap { flex: 1; background: #222; border-radius: 12px; overflow: auto; margin-top: 0.8rem; position: relative; }
         .pdf-frame { width: 100%; height: 100%; border: none; background: #fff; transition: transform 0.2s; transform-origin: top center; }
 
-        /* NOVA: crop the external Drive header without changing file URLs. */
+        /* NOVA: crop the external Drive er without changing file URLs. */
         .pdf-frame-wrap.drive-view { overflow: hidden; }
         .pdf-frame-wrap.drive-view .pdf-frame { position: absolute; left: 0; top: -64px; width: 100%; height: calc(100% + 64px); }
         .pdf-frame-wrap.drive-view .pdf-frame { transform-origin: center 64px; }
@@ -1025,7 +1025,7 @@
         [data-theme="light"] .pf-section { background: #FFFCF7; }
         .pf-section:hover { border-color: rgba(212,175,55,0.55); }
         .pf-section:last-child { margin-bottom: 0; }
-        .pf-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1.1rem; padding-bottom: 0.85rem; border-bottom: 1px dashed var(--border-gold); }
+        .pf-section- { display: flex; align-items: center; gap: 12px; margin-bottom: 1.1rem; padding-bottom: 0.85rem; border-bottom: 1px dashed var(--border-gold); }
         .pf-section-icon { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.05)); border: 1px solid var(--border-gold); color: var(--gold-primary); font-size: 1.05rem; }
         .pf-section-title-wrap { flex: 1; min-width: 0; }
         .pf-section-title { font-family: var(--font-ui); font-weight: 800; font-size: 1.05rem; color: var(--beige-main); }
@@ -1777,7 +1777,16 @@ window.switchAuthMode = switchAuthMode;
 </script>
 <style>
 body.nova-locked > header,body.nova-locked > .container,body.nova-locked > footer{visibility:hidden}#novaAdminButton[hidden],#novaAccessGate[hidden],#novaAdminPanel[hidden]{display:none!important}.na-overlay{position:fixed;inset:0;z-index:2500;background:var(--bg-black);color:var(--beige-main);overflow:auto;padding:clamp(16px,4vw,50px);display:grid;align-content:start;gap:20px}.na-gate{place-content:center;text-align:center}.na-card{background:var(--card-black);border:1px solid var(--border-gold);border-radius:22px;padding:clamp(18px,3vw,30px);max-width:1100px;width:100%;margin:auto}.na-gate .na-card{max-width:480px}.na-title{font-family:var(--font-english);color:var(--gold-primary);letter-spacing:2px}.na-muted{color:var(--beige-light);font-size:.9rem}.na-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}.na-actions button,.na-card button{border:1px solid var(--border-gold);border-radius:12px;padding:9px 15px;color:var(--beige-main);background:var(--beige-card);cursor:pointer;font-weight:700}.na-card button:hover{border-color:var(--gold-primary)}.na-card .na-primary{background:var(--gold-primary);color:#15110a}.na-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:22px 0}.na-stat{background:var(--beige-card);padding:15px;border-radius:14px;border:1px solid var(--border-gold)}.na-stat strong{display:block;color:var(--gold-primary);font-size:1.7rem}.na-row{padding:16px 0;border-bottom:1px solid var(--border-gold);display:grid;gap:6px}.na-row small{overflow-wrap:anywhere}.na-card input,.na-card select{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:10px;max-width:100%}.na-tag{font-size:.8rem;color:var(--gold-primary)}
-</style></head>
+</style>
+
+<link rel="manifest" href="/nova.epnu/manifest.webmanifest">
+<meta name="theme-color" content="#D4AF37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA">
+<link rel="apple-touch-icon" href="/nova.epnu/logo.jpg">
+
+</head>
 <body class="nova-locked">
 
     <div id="novaScrollBar"></div>
@@ -4458,5 +4467,20 @@ async function novaAdminOpen(){if(!naAdmin)return;const panel=document.getElemen
 function novaAdminRender(){const root=document.getElementById('naUsers'),stats=document.getElementById('naStats');root.replaceChildren();stats.replaceChildren();for(const st of ['pending','approved','rejected','blocked']){const d=document.createElement('div');d.className='na-stat';const n=document.createElement('strong');n.textContent=naUsers.filter(u=>u.status===st).length;d.append(n,document.createTextNode(st.toUpperCase()));stats.append(d);}const q=document.getElementById('naSearch').value.toLowerCase(),filter=document.getElementById('naFilter').value;for(const u of naUsers.filter(u=>(filter==='all'||u.status===filter)&&((u.email||'')+' '+(u.full_name||'')).toLowerCase().includes(q))){const row=document.createElement('div');row.className='na-row';const h=document.createElement('strong');h.textContent=u.full_name||u.email;const em=document.createElement('small');em.textContent=u.email;const st=document.createElement('span');st.className='na-tag';st.textContent=(u.is_admin?'ADMIN · ':'')+u.status+(u.expires_at?' · '+new Date(u.expires_at).toLocaleDateString():'');row.append(h,em,st);if(!u.is_admin){const actions=document.createElement('div');actions.className='na-actions';const date=document.createElement('input');date.type='date';date.title='تاريخ انتهاء الصلاحية (اختياري)';if(u.expires_at)date.value=u.expires_at.slice(0,10);actions.append(date);for(const [label,status] of [['اعتماد / تفعيل','approved'],['رفض','rejected'],['إيقاف','blocked'],['إعادة للمراجعة','pending']]){const b=document.createElement('button');b.textContent=label;if(status==='approved')b.className='na-primary';b.onclick=async()=>{if(!confirm(label+' — '+u.email+'؟'))return;b.disabled=true;const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:u.user_id,p_status:status,p_expires:status==='approved'&&date.value?new Date(date.value+'T23:59:59').toISOString():null});if(error){document.getElementById('naMessage').textContent=error.message;b.disabled=false;return;}await novaAdminOpen();};actions.append(b);}row.append(actions);}root.append(row);}if(!root.children.length)root.textContent='لا توجد حسابات مطابقة.';}
 setInterval(()=>{if(naActive||!document.getElementById('novaAccessGate').hidden)showMainApp();},30000);
 window.addEventListener('focus',()=>{if(naActive||!document.getElementById('novaAccessGate').hidden)showMainApp();});
-</script></body>
+</script>
+    
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(
+      "/nova.epnu/service-worker.js",
+      { scope: "/nova.epnu/" }
+    ).catch(error => {
+      console.error("NOVA Service Worker:", error);
+    });
+  });
+}
+</script>
+
+</body>
 </html>
