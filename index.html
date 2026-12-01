@@ -996,6 +996,11 @@
         [data-theme="light"] .pdf-title-bar { color: #29251F; }
         .pdf-frame-wrap { flex: 1; background: #222; border-radius: 12px; overflow: auto; margin-top: 0.8rem; position: relative; }
         .pdf-frame { width: 100%; height: 100%; border: none; background: #fff; transition: transform 0.2s; transform-origin: top center; }
+
+        /* NOVA: crop the external Drive header without changing file URLs. */
+        .pdf-frame-wrap.drive-view { overflow: hidden; }
+        .pdf-frame-wrap.drive-view .pdf-frame { position: absolute; left: 0; top: -64px; width: 100%; height: calc(100% + 64px); }
+        .pdf-frame-wrap.drive-view .pdf-frame { transform-origin: center 64px; }
         #portfolioModal .modal-content { max-width: 1000px; padding: 0; position: relative; max-height: 85vh; height: 85vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; }
         #portfolioContent { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--gold-primary) transparent; }
         #portfolioContent::-webkit-scrollbar { width: 8px; }
@@ -2880,6 +2885,22 @@ window.switchAuthMode = switchAuthMode;
             } catch (e) {}
             return files.filter(f => !isAudioUrl(f.url));
         }
+        function setNovaPdfSource(url) {
+            const frame = document.getElementById('pdfFrame');
+            const wrap = frame.closest('.pdf-frame-wrap');
+            let drive = false;
+            let source = url || 'about:blank';
+            try {
+                const parsed = new URL(source, location.href);
+                drive = parsed.hostname === 'drive.google.com' || parsed.hostname === 'docs.google.com';
+                if (parsed.hostname === 'drive.google.com') {
+                    const match = parsed.pathname.match(/^\/file\/d\/([^/]+)/);
+                    if (match) { parsed.pathname = '/file/d/' + match[1] + '/preview'; source = parsed.href; }
+                }
+            } catch (_) {}
+            wrap.classList.toggle('drive-view', drive);
+            frame.src = source;
+        }
         function openPDFViewer(url, name, subject, block, type, subType, event) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
             const list = getFilesForContext(subject, block, type, subType);
@@ -2893,7 +2914,7 @@ window.switchAuthMode = switchAuthMode;
             pdfZoomLevel = 1;
             document.getElementById('pdfViewerModal').style.display = 'flex';
             document.getElementById('pdfTitle').innerText = name;
-            document.getElementById('pdfFrame').src = url;
+            setNovaPdfSource(url);
             document.getElementById('pdfZoomLevel').innerText = '100%';
             document.getElementById('pdfFrame').style.transform = 'scale(1)';
             updatePdfNavButtons();
@@ -2915,7 +2936,7 @@ window.switchAuthMode = switchAuthMode;
             const file = pdfCurrentList[newIdx];
             pdfCurrentFile.url = file.url;
             pdfCurrentFile.name = file.name;
-            document.getElementById('pdfFrame').src = file.url;
+            setNovaPdfSource(file.url);
             document.getElementById('pdfTitle').innerText = file.name;
             updatePdfNavButtons();
             updatePdfBookmarkButton();
@@ -2955,7 +2976,7 @@ window.switchAuthMode = switchAuthMode;
             updatePdfCompleteButton();
         }
         function closePDFViewer() {
-            document.getElementById('pdfFrame').src = '';
+            setNovaPdfSource('');
             document.getElementById('pdfViewerModal').style.display = 'none';
         }
 
