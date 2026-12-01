@@ -1927,6 +1927,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 </div>
     </header>
 
+    <section id="novaAnnouncementBanner" hidden role="status" aria-live="polite" style="margin:14px auto;max-width:1200px;padding:14px 18px;border:1px solid #b89442;border-radius:14px;background:linear-gradient(120deg,#211b0e,#17140e);color:#f5ebdf;box-shadow:0 8px 24px #0003">
+      <strong id="novaAnnouncementTitle" style="display:block;color:#e2bd65;margin-bottom:5px"></strong>
+      <p id="novaAnnouncementMessage" style="margin:0;line-height:1.8;white-space:pre-wrap"></p>
+    </section>
+
     <div class="container">
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="showSection('home', this)"><i class="fa-solid fa-house"></i> الرئيسية</button>
@@ -4550,6 +4555,9 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
       <span id="novaMaintenanceStatus" style="font-size:12px;color:#d8c9a4">حالة الصيانة: جارٍ التحميل</span>
       <button type="button" onclick="novaMaintenanceEditMessage()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 10px;cursor:pointer">تعديل رسالة الصيانة</button>
       <button type="button" id="novaMaintenanceToggle" onclick="novaMaintenanceToggleMode()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 10px;cursor:pointer">...</button>
+      <span id="novaAnnouncementStatus" style="font-size:12px;color:#d8c9a4">الإعلان: جارٍ التحميل</span>
+      <button type="button" onclick="novaAnnouncementEdit()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 10px;cursor:pointer">تعديل الإعلان</button>
+      <button type="button" id="novaAnnouncementToggle" onclick="novaAnnouncementTogglePublish()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 10px;cursor:pointer">...</button>
       <button type="button" onclick="novaOwnerConsoleClose()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 14px;cursor:pointer">العودة إلى NOVA ✕</button>
     </div>
   </div>
@@ -4562,13 +4570,14 @@ function novaGate(title,message){novaAccessReset();document.getElementById('auth
 async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){novaAccessReset();document.getElementById('authOverlay').style.display='flex';return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a||a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة NOVA قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true;document.getElementById('novaAdminButton').hidden=!naAdmin;let ownerAccess=false;try{const {data:ownerFlag,error:ownerErr}=await supabaseClient.rpc('nova_is_super_admin');if(ownerErr)throw ownerErr;ownerAccess=ownerFlag===true;}catch(ownerCheckError){console.warn('Owner console check:',ownerCheckError.message);}document.getElementById('novaOwnerConsoleButton').hidden=!ownerAccess;
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!ownerAccess){novaGate('NOVA تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('NOVA maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
+await novaAnnouncementLoadForStudent();
 document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
  try{const {data:owner,error}=await supabaseClient.rpc('nova_is_super_admin');if(error||owner!==true)throw(error||new Error('Owner access denied'));}
  catch(e){console.error('Owner console access denied:',e);return;}
- panel.hidden=false;panel.style.display='grid';document.body.style.overflow='hidden';novaMaintenanceAdminLoad();
+ panel.hidden=false;panel.style.display='grid';document.body.style.overflow='hidden';novaMaintenanceAdminLoad();novaAnnouncementAdminLoad();
  const sendSession=async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session)throw new Error('No active NOVA session');frame.contentWindow.postMessage({type:'NOVA_OWNER_SESSION',session:{access_token:data.session.access_token,refresh_token:data.session.refresh_token}},location.origin);}catch(e){console.error('Could not share NOVA session with owner console:',e);}};
  if(frame.dataset.loaded==='true'){await sendSession();return;}
  frame.addEventListener('load',async()=>{frame.dataset.loaded='true';await sendSession();},{once:true});
@@ -4580,6 +4589,38 @@ let novaMaintenanceCurrent=false;
 async function novaMaintenanceAdminLoad(){const status=document.getElementById('novaMaintenanceStatus'),toggle=document.getElementById('novaMaintenanceToggle');if(!status||!toggle)return;status.textContent='حالة الصيانة: جارٍ التحميل';try{const {data,error}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(error)throw error;novaMaintenanceCurrent=data.maintenance_mode===true;status.textContent='حالة الصيانة: '+(novaMaintenanceCurrent?'مفعّلة':'متوقفة');toggle.textContent=novaMaintenanceCurrent?'إيقاف وضع الصيانة':'تشغيل وضع الصيانة';toggle.style.borderColor=novaMaintenanceCurrent?'#a94442':'#477b54';}catch(e){status.textContent='تعذر قراءة إعداد الصيانة: '+e.message;toggle.textContent='إعادة المحاولة';}}
 async function novaMaintenanceToggleMode(){const toggle=document.getElementById('novaMaintenanceToggle');if(toggle)toggle.disabled=true;try{const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error('يجب تسجيل الدخول أولاً');const {data:owner,error:ownerError}=await supabaseClient.rpc('nova_is_super_admin');if(ownerError||owner!==true)throw(ownerError||new Error('صلاحية المالك مطلوبة'));const {error}=await supabaseClient.from('nova_platform_settings').update({maintenance_mode:!novaMaintenanceCurrent,updated_at:new Date().toISOString(),updated_by:sessionData.session.user.id}).eq('id',1);if(error)throw error;await novaMaintenanceAdminLoad();alert(novaMaintenanceCurrent?'تم إيقاف وضع الصيانة.':'تم تشغيل وضع الصيانة.');}catch(e){alert('تعذر تغيير وضع الصيانة: '+e.message);}finally{if(toggle)toggle.disabled=false;}}
 async function novaMaintenanceEditMessage(){try{const {data,error}=await supabaseClient.from('nova_platform_settings').select('maintenance_message').eq('id',1).single();if(error)throw error;const current=data?.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.';const next=prompt('اكتب الرسالة التي ستظهر للطلاب أثناء الصيانة:',current);if(next===null)return;if(!next.trim())throw new Error('الرسالة لا يمكن أن تكون فارغة');const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;const {data:owner,error:ownerError}=await supabaseClient.rpc('nova_is_super_admin');if(ownerError||owner!==true)throw(ownerError||new Error('صلاحية المالك مطلوبة'));const {error:updateError}=await supabaseClient.from('nova_platform_settings').update({maintenance_message:next.trim(),updated_at:new Date().toISOString(),updated_by:sessionData.session.user.id}).eq('id',1);if(updateError)throw updateError;alert('تم تحديث رسالة الصيانة.');}catch(e){alert('تعذر تحديث الرسالة: '+e.message);}}
+
+let novaAnnouncementCurrent={is_published:false,title:'',message:''};
+async function novaAnnouncementAdminLoad(){
+ const status=document.getElementById('novaAnnouncementStatus'),toggle=document.getElementById('novaAnnouncementToggle');
+ if(!status||!toggle)return;status.textContent='الإعلان: جارٍ التحميل';
+ try{const {data,error}=await supabaseClient.from('nova_global_announcements').select('is_published,title,message').eq('id',1).single();if(error)throw error;
+ novaAnnouncementCurrent={is_published:data.is_published===true,title:data.title||'',message:data.message||''};
+ status.textContent='الإعلان: '+(novaAnnouncementCurrent.is_published?'منشور':'مخفي');toggle.textContent=novaAnnouncementCurrent.is_published?'إخفاء الإعلان':'نشر الإعلان';toggle.style.borderColor=novaAnnouncementCurrent.is_published?'#477b54':'#66552b';
+ }catch(e){status.textContent='تعذر تحميل الإعلان: '+e.message;toggle.textContent='إعادة المحاولة';}
+}
+async function novaAnnouncementOwnerCheck(){const {data,error}=await supabaseClient.rpc('nova_is_super_admin');if(error||data!==true)throw(error||new Error('صلاحية المالك مطلوبة'));const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error('يجب تسجيل الدخول أولاً');return sessionData.session;}
+async function novaAnnouncementEdit(){
+ try{const session=await novaAnnouncementOwnerCheck();
+ const title=prompt('عنوان الإعلان:',novaAnnouncementCurrent.title||'إعلان مهم من NOVA');if(title===null)return;if(!title.trim())throw new Error('عنوان الإعلان مطلوب');
+ const message=prompt('نص الإعلان الذي سيظهر للطلاب:',novaAnnouncementCurrent.message||'');if(message===null)return;if(!message.trim())throw new Error('نص الإعلان مطلوب');
+ const {error}=await supabaseClient.from('nova_global_announcements').update({title:title.trim(),message:message.trim(),updated_at:new Date().toISOString(),updated_by:session.user.id}).eq('id',1);if(error)throw error;
+ await novaAnnouncementAdminLoad();alert('تم حفظ الإعلان. انشره ليظهر للطلاب.');
+ }catch(e){alert('تعذر حفظ الإعلان: '+e.message);}
+}
+async function novaAnnouncementTogglePublish(){
+ const button=document.getElementById('novaAnnouncementToggle');if(button)button.disabled=true;
+ try{const session=await novaAnnouncementOwnerCheck();if(!novaAnnouncementCurrent.title.trim()||!novaAnnouncementCurrent.message.trim())throw new Error('اكتب عنوان الإعلان ونصه أولاً من زر تعديل الإعلان');
+ const next=!novaAnnouncementCurrent.is_published;const {error}=await supabaseClient.from('nova_global_announcements').update({is_published:next,updated_at:new Date().toISOString(),updated_by:session.user.id}).eq('id',1);if(error)throw error;
+ await novaAnnouncementAdminLoad();alert(next?'تم نشر الإعلان للطلاب.':'تم إخفاء الإعلان.');
+ }catch(e){alert('تعذر تغيير حالة الإعلان: '+e.message);}finally{if(button)button.disabled=false;}
+}
+async function novaAnnouncementLoadForStudent(){
+ const banner=document.getElementById('novaAnnouncementBanner');if(!banner)return;
+ try{const {data,error}=await supabaseClient.from('nova_global_announcements').select('is_published,title,message').eq('id',1).single();if(error)throw error;
+ if(data?.is_published===true&&data.title&&data.message){document.getElementById('novaAnnouncementTitle').textContent=data.title;document.getElementById('novaAnnouncementMessage').textContent=data.message;banner.hidden=false;}else{banner.hidden=true;}
+ }catch(e){banner.hidden=true;console.warn('NOVA announcement unavailable:',e.message);}
+}
 
 function novaAdminClose(){document.getElementById('novaAdminPanel').hidden=true;}
 async function novaAdminOpen(){if(!naAdmin)return;const panel=document.getElementById('novaAdminPanel');panel.hidden=false;const msg=document.getElementById('naMessage');msg.textContent='جارٍ التحميل...';const {data,error}=await supabaseClient.rpc('nova_admin_list');if(error){naUsers=[];novaAdminRender();msg.textContent='تعذر تحميل الحسابات: '+error.message;return;}naUsers=data||[];novaAdminRender();msg.textContent='';}
