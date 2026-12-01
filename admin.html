@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA | Super Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#090909;--panel:#131313;--panel2:#191817;--gold:#d4af37;--gold2:#f3dc91;--text:#f5ebdf;--muted:#a99e8c;--line:#39301d;--green:#39c987;--red:#e66b63}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#29200c 0,transparent 35%),var(--bg);color:var(--text);font-family:Cairo,Inter,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border:1px solid var(--line);border-radius:20px;background:#111d;backdrop-filter:blur(12px);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}.brandmark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#f5dc91,#a77a1d);color:#15110a;font:800 22px Inter;box-shadow:0 0 28px #d4af3733}.brand h1{font:800 19px Inter;margin:0;letter-spacing:2px;color:var(--gold2)}.brand small{color:var(--muted)}
+.top-actions{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);padding:7px 12px;border-radius:30px;color:var(--gold2);font-size:12px}
+.btn{border:1px solid var(--line);background:#1b1915;color:var(--text);padding:10px 15px;border-radius:11px;font-weight:700}.btn:hover{border-color:var(--gold);color:var(--gold2)}.btn.primary{background:linear-gradient(135deg,#e7c967,#b58b2d);color:#17130b;border:0}.btn.danger{border-color:#71342f;color:#ff9a90}
+.layout{display:grid;grid-template-columns:245px 1fr;gap:20px}.side,.maincard,.stat{background:linear-gradient(145deg,#171614,#101010);border:1px solid var(--line);border-radius:18px}.side{padding:14px;height:max-content;position:sticky;top:18px}.side button{display:flex;width:100%;align-items:center;gap:12px;text-align:right;background:transparent;color:var(--muted);border:0;padding:13px;border-radius:11px;margin:3px 0}.side button.active,.side button:hover{background:#d4af3718;color:var(--gold2)}.side i{width:20px;text-align:center}
+.content{min-width:0}.welcome{padding:24px 26px;margin-bottom:18px;background:linear-gradient(110deg,#211b10,#141311 60%);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden}.welcome:after{content:"NOVA";position:absolute;left:25px;top:0;font:800 78px Inter;color:#d4af370c}.welcome h2{margin:0 0 5px;font-size:24px}.welcome p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.stat{padding:17px}.stat .ico{color:var(--gold);font-size:18px}.stat strong{display:block;font:800 27px Inter;margin:9px 0 2px}.stat span{color:var(--muted);font-size:12px}
+.maincard{padding:20px;margin-bottom:18px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.sectionhead h3{margin:0;font-size:17px}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0c0c0c;border:1px solid #413821;color:var(--text);border-radius:10px;padding:10px 12px;min-width:180px;outline:none}.field:focus{border-color:var(--gold)}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 10px;text-align:right;border-bottom:1px solid #30291c;font-size:13px}th{color:var(--gold2);font-weight:700}td{color:#e9dfd1}.status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;background:#7772;color:#ddd}.status.approved{background:#39c98720;color:#64e2a6}.status.pending{background:#d4af3720;color:#f3d779}.status.blocked,.status.rejected{background:#e66b6320;color:#ff9990}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:6px 9px;font-size:11px}
+.notice{padding:13px 15px;border-radius:12px;background:#d4af3710;border:1px solid #d4af3733;color:#e8d69e;font-size:13px;line-height:1.8}
+.view{display:none}.view.active{display:block}.login{max-width:460px;margin:9vh auto;padding:28px}.login h2{margin-top:0}.login input{width:100%;margin:8px 0 13px}.login .btn{width:100%}.msg{min-height:24px;color:var(--muted);font-size:13px;margin-top:10px}.hidden{display:none!important}
+.coming{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.coming div{padding:17px;border:1px solid var(--line);border-radius:13px;background:#ffffff04}.coming i{color:var(--gold);margin-left:8px}.coming small{display:block;color:var(--muted);margin-top:5px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><div class="brandmark">N</div><div><h1>NOVA CONTROL</h1><small>SUPER ADMIN • OWNER CONSOLE</small></div></div>
+    <div class="top-actions"><span class="pill" id="ownerState">OWNER ACCESS</span><button class="btn" id="signOutBtn" onclick="signOut()" hidden><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
+  </header>
+
+  <section class="maincard login" id="loginCard">
+    <h2><i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i> دخول المالك</h2>
+    <p style="color:var(--muted)">سجّل الدخول بحساب NOVA المصرّح له فقط.</p>
+    <label>البريد الإلكتروني</label><input class="field" id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+    <label>كلمة المرور</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn primary" onclick="signIn()"><i class="fa-solid fa-lock"></i> تسجيل الدخول</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <div id="adminApp" class="hidden">
+    <div class="layout">
+      <nav class="side">
+        <button class="active" data-view="overview"><i class="fa-solid fa-gauge-high"></i> Overview</button>
+        <button data-view="users"><i class="fa-solid fa-users"></i> إدارة المستخدمين</button>
+        <button data-view="content"><i class="fa-solid fa-book-open"></i> المحتوى والبلوكات</button>
+        <button data-view="analytics"><i class="fa-solid fa-chart-line"></i> الإحصائيات</button>
+        <button data-view="settings"><i class="fa-solid fa-sliders"></i> إعدادات المنصة</button>
+        <button data-view="security"><i class="fa-solid fa-shield-halved"></i> الأمان والسجل</button>
+      </nav>
+      <main class="content">
+        <section class="view active" id="view-overview">
+          <div class="welcome"><h2>مرحباً بك في مركز تحكم NOVA</h2><p>إدارة المنصة من مكان واحد — صلاحية المالك فقط.</p></div>
+          <div class="stats">
+            <div class="stat"><i class="ico fa-solid fa-users"></i><strong id="totalUsers">—</strong><span>إجمالي الحسابات المحمّلة</span></div>
+            <div class="stat"><i class="ico fa-solid fa-user-check"></i><strong id="approvedUsers">—</strong><span>حسابات معتمدة</span></div>
+            <div class="stat"><i class="ico fa-solid fa-hourglass-half"></i><strong id="pendingUsers">—</strong><span>بانتظار المراجعة</span></div>
+            <div class="stat"><i class="ico fa-solid fa-user-slash"></i><strong id="blockedUsers">—</strong><span>حسابات موقوفة</span></div>
+          </div>
+          <div class="maincard"><div class="sectionhead"><div><h3>حالة النظام</h3><p>البيانات المعروضة من وظائف Supabase الموجودة في مشروعك.</p></div><button class="btn" onclick="loadUsers()"><i class="fa-solid fa-rotate"></i> تحديث</button></div><div class="notice">تم التحقق من صلاحية المالك عبر دالة قاعدة البيانات <b>nova_is_super_admin</b>. إدارة الحسابات تستخدم الدالتين الحاليتين <b>nova_admin_list</b> و <b>nova_admin_set_access</b>.</div></div>
+        </section>
+
+        <section class="view" id="view-users">
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>إدارة المستخدمين</h3><p>اعتماد الحسابات أو رفضها أو إيقافها وإعادة تفعيلها.</p></div><button class="btn" onclick="loadUsers()"><i class="fa-solid fa-rotate"></i> تحديث القائمة</button></div>
+            <div class="toolbar"><input class="field" id="userSearch" placeholder="ابحث بالبريد أو الاسم..." oninput="renderUsers()"><select class="field" id="statusFilter" onchange="renderUsers()"><option value="">كل الحالات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select></div>
+            <div class="tablewrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الحالة</th><th>الصلاحية</th><th>تاريخ الانتهاء</th><th>إجراءات</th></tr></thead><tbody id="usersBody"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="msg" id="usersMsg"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-content"><div class="maincard"><div class="sectionhead"><div><h3>إدارة المحتوى والبلوكات</h3><p>وحدة جاهزة للتوصيل بعد تحديد جداول المحتوى الحالية.</p></div></div><div class="notice">لم أضف أزرار تعديل وهمية. النسخة الحالية لا تكشف من الكود وحده عن API إداري موثّق لإضافة وتعديل ملفات المحاضرات أو البلوكات. سنربطها بعد مراجعة جداول Supabase وStorage وسياسات RLS.</div></div></section>
+        <section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
+        <section class="view" id="view-settings"><div class="maincard"><h3>إعدادات المنصة</h3><div class="notice">وضع الصيانة، الإشعارات العامة، والتحكم في ظهور البلوكات تحتاج جدول إعدادات وصلاحيات RLS. لم يتم تفعيل تحكم غير مدعوم.</div></div></section>
+        <section class="view" id="view-security"><div class="maincard"><h3>الأمان وسجل العمليات</h3><div class="notice">التحقق من هوية المالك مفعل عبر RPC. سجل العمليات، إدارة الجلسات والنسخ الاحتياطية تحتاج وظائف وجداول إضافية؛ ستضاف في مرحلة مستقلة.</div></div></section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://pyfdeyriireqzrlaiajw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L-R6C_VpaL0MJR_DLVz-3Q_NbvPiKae";
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let users = [];
+const $ = id => document.getElementById(id);
+function message(id,text){$(id).textContent=text||''}
+async function verifyOwner(){
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!sessionData.session) return false;
+  const {data:access,error:accessError}=await supabaseClient.rpc('nova_my_access');
+  if(accessError) throw accessError;
+  if(!access || access.status!=='approved' || access.is_admin!==true) throw new Error('الحساب ليس أدمن معتمداً.');
+  const {data:owner,error:ownerError}=await supabaseClient.rpc('nova_is_super_admin');
+  if(ownerError) throw new Error('تعذر التحقق من صلاحية المالك. نفّذ ملف SQL المرفق أولاً. '+ownerError.message);
+  if(owner!==true) throw new Error('هذا الحساب غير مصرح له بدخول لوحة Super Admin.');
+  return true;
+}
+async function showApp(){
+  try{
+    const ok=await verifyOwner();
+    if(!ok){$('loginCard').classList.remove('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;return;}
+    $('loginCard').classList.add('hidden');$('adminApp').classList.remove('hidden');$('signOutBtn').hidden=false;
+    await loadUsers();
+  }catch(e){$('loginCard').classList.remove('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;message('loginMsg',e.message);}
+}
+async function signIn(){
+  message('loginMsg','جارٍ التحقق...');
+  const {error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){message('loginMsg',error.message);return;}
+  await showApp();
+}
+async function signOut(){await supabaseClient.auth.signOut();users=[];$('adminApp').classList.add('hidden');$('loginCard').classList.remove('hidden');$('signOutBtn').hidden=true;message('loginMsg','تم تسجيل الخروج.');}
+async function loadUsers(){
+  message('usersMsg','جارٍ تحميل المستخدمين...');
+  try{
+    await verifyOwner();
+    const {data,error}=await supabaseClient.rpc('nova_admin_list');
+    if(error) throw error;
+    users=Array.isArray(data)?data:[];
+    renderUsers();updateStats();message('usersMsg','تم تحديث البيانات.');
+  }catch(e){message('usersMsg','تعذر تحميل المستخدمين: '+e.message);}
+}
+function updateStats(){
+  $('totalUsers').textContent=users.length;
+  $('approvedUsers').textContent=users.filter(u=>u.status==='approved').length;
+  $('pendingUsers').textContent=users.filter(u=>u.status==='pending').length;
+  $('blockedUsers').textContent=users.filter(u=>u.status==='blocked').length;
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderUsers(){
+  const q=$('userSearch').value.trim().toLowerCase(),st=$('statusFilter').value;
+  const body=$('usersBody');body.replaceChildren();
+  const filtered=users.filter(u=>(!st||u.status===st)&&(!q||[u.email,u.full_name,u.name].some(v=>String(v||'').toLowerCase().includes(q))));
+  for(const u of filtered){
+    const tr=document.createElement('tr');
+    const status=esc(u.status||'unknown');
+    const label=esc(u.full_name||u.name||'—');
+    const email=esc(u.email||'—');
+    const expiry=u.expires_at?new Date(u.expires_at).toLocaleDateString('en-GB'):'—';
+    const role=u.is_admin?'Admin':'Student';
+    tr.innerHTML=`<td>${label}</td><td dir="ltr">${email}</td><td><span class="status ${status}">${status}</span></td><td>${role}</td><td>${esc(expiry)}</td><td><div class="actions"></div></td>`;
+    const actions=tr.querySelector('.actions');
+    for(const [text,statusValue] of [['اعتماد','approved'],['مراجعة','pending'],['رفض','rejected'],['إيقاف','blocked']]){
+      const b=document.createElement('button');b.className='btn'+(statusValue==='approved'?' primary':'');b.textContent=text;
+      b.addEventListener('click',()=>setAccess(u,statusValue,b));actions.append(b);
+    }
+    body.append(tr);
+  }
+  if(!filtered.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="6">لا توجد نتائج.</td>';body.append(tr);}
+}
+async function setAccess(user,status,button){
+  const label={approved:'اعتماد',pending:'إرجاع للمراجعة',rejected:'رفض',blocked:'إيقاف'}[status];
+  if(!confirm(`${label} الحساب ${user.email||user.user_id}؟`))return;
+  button.disabled=true;
+  try{
+    await verifyOwner();
+    const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:user.user_id,p_status:status,p_expires:null});
+    if(error)throw error;
+    await loadUsers();
+  }catch(e){message('usersMsg',e.message);button.disabled=false;}
+}
+document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
+}));
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(showApp,0)});
+showApp();
+</script>
+</body>
+</html>
