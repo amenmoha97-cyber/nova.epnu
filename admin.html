@@ -103,25 +103,23 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         </section>
         <section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
         <section class="view" id="view-settings">
-          <div class="maincard">
-            <h3>إعدادات المنصة</h3>
-            <p class="muted">حالة المزايا الحالية في قاعدة البيانات. التغيير يتم من أدوات NOVA الحالية.</p>
-            <div class="stats" style="margin-top:16px">
-              <div class="stat"><i class="ico fa-solid fa-screwdriver-wrench"></i><strong id="settingsMaintenanceState">جارٍ التحميل</strong><span>وضع الصيانة</span><small id="settingsMaintenanceMessage"></small></div>
-              <div class="stat"><i class="ico fa-solid fa-bullhorn"></i><strong id="settingsAnnouncementState">جارٍ التحميل</strong><span>الإعلانات العامة</span><small id="settingsAnnouncementTitle"></small></div>
-              <div class="stat"><i class="ico fa-solid fa-eye-slash"></i><strong>مؤجل</strong><span>التحكم في ظهور البلوكات</span><small>سيتم تفعيله في المرحلة الأخيرة</small></div>
-            </div>
-            <div class="notice" id="settingsLoadMessage" style="margin-top:16px">يتم جلب الحالة المباشرة من Supabase.</div>
-            <button class="btn" type="button" id="refreshPlatformSettings" style="margin-top:12px">تحديث الحالات</button>
-          </div>
-        </section>
+<div class="maincard"><h3>إعدادات المنصة</h3>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><strong id="maintenanceStatus">جارٍ التحميل</strong><span>وضع الصيانة</span><small id="maintenanceInfo"></small></div>
+<div class="stat"><strong id="announcementStatus">جارٍ التحميل</strong><span>الإعلانات العامة</span><small id="announcementInfo"></small></div>
+<div class="stat"><strong>مؤجل</strong><span>التحكم في ظهور البلوكات</span><small>سيتم تفعيله في المرحلة الأخيرة</small></div>
+</div>
+<div class="notice" id="platformSettingsMsg" style="margin-top:16px">يتم تحميل الحالة من Supabase.</div>
+<button class="btn" id="refreshPlatformSettings" type="button" style="margin-top:12px">تحديث الحالات</button>
+</div></section>
         <section class="view" id="view-security"><div class="maincard"><h3>الأمان وسجل العمليات</h3><div class="notice">التحقق من هوية المالك مفعل عبر RPC. سجل العمليات، إدارة الجلسات والنسخ الاحتياطية تحتاج وظائف وجداول إضافية؛ ستضاف في مرحلة مستقلة.</div></div></section>
       </main>
     </div>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
+</script>
 <script>
 const SUPABASE_URL = "https://pyfdeyriireqzrlaiajw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L-R6C_VpaL0MJR_DLVz-3Q_NbvPiKae";
@@ -143,35 +141,28 @@ async function verifyOwner(){
   return true;
 }
 async function loadPlatformSettings(){
-  const status=$('settingsLoadMessage');
-  if(status)status.textContent='جارٍ قراءة إعدادات المنصة...';
-  try{
-    await verifyOwner();
-    const [maintenanceResult,announcementResult]=await Promise.all([
-      supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message,updated_at').eq('id',1).single(),
-      supabaseClient.from('nova_global_announcements').select('is_published,title,message,updated_at').eq('id',1).single()
-    ]);
-    if(maintenanceResult.error)throw new Error('تعذر قراءة وضع الصيانة: '+maintenanceResult.error.message);
-    if(announcementResult.error)throw new Error('تعذر قراءة الإعلانات العامة: '+announcementResult.error.message);
-    const m=maintenanceResult.data, n=announcementResult.data;
-    $('settingsMaintenanceState').textContent=m.maintenance_mode?'مفعّل':'متوقف';
-    $('settingsMaintenanceState').style.color=m.maintenance_mode?'#d97757':'#65b985';
-    $('settingsMaintenanceMessage').textContent=(m.maintenance_message||'لا توجد رسالة صيانة').slice(0,110);
-    $('settingsAnnouncementState').textContent=n.is_published?'منشور':'مخفي';
-    $('settingsAnnouncementState').style.color=n.is_published?'#65b985':'#d6b45c';
-    $('settingsAnnouncementTitle').textContent=(n.title||'لا يوجد عنوان إعلان').slice(0,90);
-    status.textContent='تم تحديث الحالات من Supabase بنجاح.';
-  }catch(e){
-    if(status)status.textContent='تعذر تحميل الإعدادات: '+e.message;
-    for(const id of ['settingsMaintenanceState','settingsAnnouncementState'])if($(id))$(id).textContent='غير متاح';
-  }
+ const msg=$('platformSettingsMsg'); if(msg)msg.textContent='جارٍ تحميل الحالات...';
+ try{
+  await verifyOwner();
+  const [mRes,aRes]=await Promise.all([
+   supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single(),
+   supabaseClient.from('nova_global_announcements').select('is_published,title').eq('id',1).single()
+  ]);
+  if(mRes.error)throw new Error('وضع الصيانة: '+mRes.error.message);
+  if(aRes.error)throw new Error('الإعلانات: '+aRes.error.message);
+  $('maintenanceStatus').textContent=mRes.data.maintenance_mode?'مفعّل':'متوقف';
+  $('maintenanceInfo').textContent=mRes.data.maintenance_message||'لا توجد رسالة صيانة';
+  $('announcementStatus').textContent=aRes.data.is_published?'منشور':'مخفي';
+  $('announcementInfo').textContent=aRes.data.title||'لا يوجد عنوان إعلان';
+  msg.textContent='تم تحديث الحالات مباشرة من قاعدة البيانات.';
+ }catch(e){$('maintenanceStatus').textContent='غير متاح';$('announcementStatus').textContent='غير متاح';if(msg)msg.textContent='تعذر تحميل الحالات: '+e.message;}
 }
 async function showApp(){
   try{
     const ok=await verifyOwner();
     if(!ok){$('loginCard').classList.remove('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;return;}
     $('loginCard').classList.add('hidden');$('adminApp').classList.remove('hidden');$('signOutBtn').hidden=false;
-    await Promise.all([loadUsers(),loadPlatformSettings()]);
+    await loadUsers();
   }catch(e){$('loginCard').classList.remove('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;message('loginMsg',e.message);}
 }
 async function signIn(){
@@ -227,7 +218,7 @@ async function setAccess(user,status,button){
     await verifyOwner();
     const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:user.user_id,p_status:status,p_expires:null});
     if(error)throw error;
-    await Promise.all([loadUsers(),loadPlatformSettings()]);
+    await loadUsers();
   }catch(e){message('usersMsg',e.message);button.disabled=false;}
 }
 
@@ -333,15 +324,10 @@ async function deleteContentFile(x){
  try{await verifyOwner();const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}
 }
 
-document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
-
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
-  document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
-
-document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
-  if(b.dataset.view==='content')loadContent();
-  if(b.dataset.view==='settings')loadPlatformSettings();
+  if(b.dataset.view==='content')loadContent();if(b.dataset.view==='settings')loadPlatformSettings();
 }));
 
 // Embedded owner console: reuse the already authenticated NOVA session.
@@ -363,6 +349,7 @@ if (new URLSearchParams(location.search).get('embedded') === '1' && window.paren
 
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(showApp,0)});
 showApp();
+document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
 </script>
 </body>
 </html>
