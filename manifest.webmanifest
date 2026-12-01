@@ -1,0 +1,21 @@
+
+{
+  "id": "/nova.epnu/",
+  "name": "NOVA - Medical Learning Platform",
+  "short_name": "NOVA",
+  "description": "Premium Medical Learning Platform",
+  "start_url": "/nova.epnu/",
+  "scope": "/nova.epnu/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/nova.epnu/logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
