@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "NOVA - Medical Learning Platform",
+  "short_name": "NOVA",
+  "description": "Premium Medical Learning Platform",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
