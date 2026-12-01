@@ -4666,5 +4666,70 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+
+<!-- NOVA AI Tutor -->
+<button id="novaAiOpen" type="button" aria-label="Open NOVA AI Tutor"
+ style="position:fixed;left:22px;bottom:22px;z-index:1800;border:1px solid #c9a64d;border-radius:999px;padding:13px 19px;background:linear-gradient(135deg,#e5c86d,#a77c22);color:#17130b;font-weight:800;box-shadow:0 8px 28px #0008;cursor:pointer;display:none">
+ <i class="fa-solid fa-brain"></i> NOVA AI
+</button>
+<div id="novaAiModal" hidden style="position:fixed;inset:0;z-index:2600;background:#000b;display:none;align-items:center;justify-content:center;padding:14px">
+ <section style="width:min(760px,100%);height:min(82dvh,760px);background:#111;border:1px solid #8e702f;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;color:#f5ebdf;box-shadow:0 20px 80px #000b">
+  <header style="padding:16px 18px;background:#19160f;border-bottom:1px solid #49391b;display:flex;align-items:center;gap:12px">
+   <strong style="font-size:18px">NOVA AI — مدرسك الطبي</strong><span style="color:#bda56e;font-size:12px">مرتبط بالمحاضرات</span><button id="novaAiClose" style="margin-inline-start:auto;background:transparent;color:#fff;border:0;font-size:24px;cursor:pointer">×</button>
+  </header>
+  <div style="padding:12px 16px;display:grid;gap:8px">
+   <label for="novaAiLecture" style="font-size:13px;color:#d7c28d">اختر المحاضرة</label>
+   <select id="novaAiLecture" style="padding:12px;border-radius:10px;background:#201d17;color:#fff;border:1px solid #66532c"><option value="">جارٍ تحميل المحاضرات...</option></select>
+  </div>
+  <div id="novaAiMessages" aria-live="polite" style="flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+   <div style="background:#201d17;padding:12px 14px;border-radius:12px;max-width:90%">أهلًا! اختر محاضرة واسألني عنها. سأعتمد على محتوى الملف المختار، وإذا لم أجد الإجابة فيه سأوضح ذلك.</div>
+  </div>
+  <form id="novaAiForm" style="padding:12px;display:flex;gap:8px;border-top:1px solid #49391b">
+   <input id="novaAiQuestion" required maxlength="1200" placeholder="اكتب سؤالك عن المحاضرة..." style="flex:1;min-width:0;padding:13px;border-radius:10px;border:1px solid #66532c;background:#201d17;color:#fff">
+   <button id="novaAiSend" type="submit" style="padding:0 18px;border:0;border-radius:10px;background:#d8b64e;color:#17130b;font-weight:800;cursor:pointer">إرسال</button>
+  </form>
+  <div style="padding:0 16px 12px;color:#9c907a;font-size:11px">قد يخطئ الذكاء الاصطناعي؛ راجع المعلومات الطبية مع محاضرتك ومراجعك.</div>
+ </section>
+</div>
+<script>
+(function(){
+ const openBtn=document.getElementById('novaAiOpen'), modal=document.getElementById('novaAiModal');
+ const closeBtn=document.getElementById('novaAiClose'), form=document.getElementById('novaAiForm');
+ const select=document.getElementById('novaAiLecture'), messages=document.getElementById('novaAiMessages');
+ const question=document.getElementById('novaAiQuestion'), send=document.getElementById('novaAiSend');
+ function addMsg(text,who){const d=document.createElement('div');d.textContent=text;d.style.cssText='white-space:pre-wrap;line-height:1.7;padding:12px 14px;border-radius:12px;max-width:92%;'+(who==='user'?'align-self:flex-start;background:#3a301c':'align-self:flex-end;background:#202b29');messages.appendChild(d);messages.scrollTop=messages.scrollHeight;return d;}
+ async function loadLectures(){
+  try{
+   const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,block_code,subject_name,category').eq('is_visible',true).order('sort_order',{ascending:true}).limit(300);
+   if(error)throw error;
+   const {data:blocks}=await supabaseClient.from('nova_content_blocks').select('block_code,is_visible');
+   const visible=new Set((blocks||[]).filter(x=>x.is_visible).map(x=>x.block_code));
+   select.innerHTML='<option value="">اختر المحاضرة...</option>';
+   (data||[]).filter(x=>visible.has(x.block_code)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=[x.block_code,x.subject_name,x.title||x.category].filter(Boolean).join(' — ');select.appendChild(o);});
+   if(!select.options.length||select.options.length===1)select.innerHTML='<option value="">لا توجد محاضرات متاحة</option>';
+  }catch(e){select.innerHTML='<option value="">تعذر تحميل المحاضرات</option>';addMsg('تعذر تحميل قائمة المحاضرات: '+e.message,'ai');}
+ }
+ openBtn.addEventListener('click',()=>{modal.hidden=false;modal.style.display='flex';if(select.options.length<=1)loadLectures();});
+ closeBtn.addEventListener('click',()=>{modal.hidden=true;modal.style.display='none';});
+ modal.addEventListener('click',e=>{if(e.target===modal){modal.hidden=true;modal.style.display='none';}});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const q=question.value.trim(),fileId=select.value;if(!q)return;
+  if(!fileId){addMsg('اختر محاضرة أولًا.','ai');return;}
+  addMsg(q,'user');question.value='';send.disabled=true;send.textContent='...';
+  const pending=addMsg('جاري قراءة المحاضرة وتجهيز الإجابة...','ai');
+  try{
+   const {data,error}=await supabaseClient.functions.invoke('nova-ai-tutor',{body:{question:q,file_id:fileId}});
+   if(error)throw error;
+   pending.textContent=data?.answer||'لم تصل إجابة. حاول مرة أخرى.';
+   if(data?.source)pending.textContent+='\n\nالمصدر: '+data.source;
+  }catch(err){pending.textContent='تعذر الاتصال بمساعد NOVA AI: '+(err.message||'خطأ غير معروف')+'\nتأكد من نشر Edge Function باسم nova-ai-tutor.';}
+  finally{send.disabled=false;send.textContent='إرسال';}
+ });
+ // Show only after a valid authenticated NOVA session exists.
+ supabaseClient.auth.getSession().then(({data})=>{if(data?.session)openBtn.style.display='block';});
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{openBtn.style.display=session?'block':'none';if(!session){modal.hidden=true;modal.style.display='none';}});
+})();
+</script>
+
 </body>
 </html>
