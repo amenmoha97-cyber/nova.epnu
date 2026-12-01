@@ -25,7 +25,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .coming{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.coming div{padding:17px;border:1px solid var(--line);border-radius:13px;background:#ffffff04}.coming i{color:var(--gold);margin-left:8px}.coming small{display:block;color:var(--muted);margin-top:5px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
-.content-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.file-name{max-width:240px;overflow-wrap:anywhere}</style>
+.content-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.file-name{max-width:240px;overflow-wrap:anywhere}.drag-handle{display:inline-block;cursor:grab;color:var(--gold2);font-size:18px;padding:3px 10px;user-select:none}.dragging{opacity:.4}.drag-over{outline:2px dashed var(--gold);outline-offset:-3px}</style>
 </head>
 <body>
 <div class="shell">
@@ -97,7 +97,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة NOVA ومخزن الملفات.</p></div></div>
             <div class="toolbar"><input class="field" id="contentSearch" placeholder="بحث بالعنوان أو المادة..." oninput="renderContentFiles()"><select class="field" id="contentFilterBlock" onchange="renderContentFiles()"><option value="">كل البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></div>
-            <div class="tablewrap"><table><thead><tr><th>العنوان</th><th>المادة</th><th>البلوك</th><th>التصنيف</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="contentFilesBody"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="tablewrap"><table><thead><tr><th>ترتيب</th><th>العنوان</th><th>المادة</th><th>البلوك</th><th>التصنيف</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="contentFilesBody"><tr><td colspan="7">جارٍ التحميل...</td></tr></tbody></table></div>
           </div>
         </section>
         <section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
@@ -151,139 +151,4 @@ async function loadUsers(){
     const {data,error}=await supabaseClient.rpc('nova_admin_list');
     if(error) throw error;
     users=Array.isArray(data)?data:[];
-    renderUsers();updateStats();message('usersMsg','تم تحديث البيانات.');
-  }catch(e){message('usersMsg','تعذر تحميل المستخدمين: '+e.message);}
-}
-function updateStats(){
-  $('totalUsers').textContent=users.length;
-  $('approvedUsers').textContent=users.filter(u=>u.status==='approved').length;
-  $('pendingUsers').textContent=users.filter(u=>u.status==='pending').length;
-  $('blockedUsers').textContent=users.filter(u=>u.status==='blocked').length;
-}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderUsers(){
-  const q=$('userSearch').value.trim().toLowerCase(),st=$('statusFilter').value;
-  const body=$('usersBody');body.replaceChildren();
-  const filtered=users.filter(u=>(!st||u.status===st)&&(!q||[u.email,u.full_name,u.name].some(v=>String(v||'').toLowerCase().includes(q))));
-  for(const u of filtered){
-    const tr=document.createElement('tr');
-    const status=esc(u.status||'unknown');
-    const label=esc(u.full_name||u.name||'—');
-    const email=esc(u.email||'—');
-    const expiry=u.expires_at?new Date(u.expires_at).toLocaleDateString('en-GB'):'—';
-    const role=u.is_admin?'Admin':'Student';
-    tr.innerHTML=`<td>${label}</td><td dir="ltr">${email}</td><td><span class="status ${status}">${status}</span></td><td>${role}</td><td>${esc(expiry)}</td><td><div class="actions"></div></td>`;
-    const actions=tr.querySelector('.actions');
-    for(const [text,statusValue] of [['اعتماد','approved'],['مراجعة','pending'],['رفض','rejected'],['إيقاف','blocked']]){
-      const b=document.createElement('button');b.className='btn'+(statusValue==='approved'?' primary':'');b.textContent=text;
-      b.addEventListener('click',()=>setAccess(u,statusValue,b));actions.append(b);
-    }
-    body.append(tr);
-  }
-  if(!filtered.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="6">لا توجد نتائج.</td>';body.append(tr);}
-}
-async function setAccess(user,status,button){
-  const label={approved:'اعتماد',pending:'إرجاع للمراجعة',rejected:'رفض',blocked:'إيقاف'}[status];
-  if(!confirm(`${label} الحساب ${user.email||user.user_id}؟`))return;
-  button.disabled=true;
-  try{
-    await verifyOwner();
-    const {error}=await supabaseClient.rpc('nova_admin_set_access',{p_user:user.user_id,p_status:status,p_expires:null});
-    if(error)throw error;
-    await loadUsers();
-  }catch(e){message('usersMsg',e.message);button.disabled=false;}
-}
-
-let contentFiles=[], contentBlocks=[], editingContentId=null;
-const CONTENT_BUCKET='nova-academic-files';
-const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
-async function loadContent(){
-  message('contentMsg','جارٍ تحميل البلوكات والملفات...');
-  try{
-    await verifyOwner();
-    const {data:blocks,error:be}=await supabaseClient.from('nova_content_blocks').select('*').order('sort_order');
-    if(be)throw be;
-    contentBlocks=blocks||[];
-    // Ensure the current NOVA blocks exist without touching removed B1/B6.
-    const missing=Object.keys(BLOCK_NAMES).filter(code=>!contentBlocks.some(b=>b.block_code===code));
-    if(missing.length){
-      const rows=missing.map((code,i)=>({block_code:code,title:BLOCK_NAMES[code],is_visible:true,sort_order:i+1}));
-      const {error:ie}=await supabaseClient.from('nova_content_blocks').insert(rows);
-      if(ie)throw ie;
-      const {data:again,error:ae}=await supabaseClient.from('nova_content_blocks').select('*').order('sort_order');
-      if(ae)throw ae; contentBlocks=again||[];
-    }
-    const {data:files,error:fe}=await supabaseClient.from('nova_content_files').select('*').order('created_at',{ascending:false});
-    if(fe)throw fe;
-    contentFiles=files||[];
-    renderBlocks();renderContentFiles();message('contentMsg','تم تحميل بيانات المحتوى.');
-  }catch(e){message('contentMsg','تعذر تحميل المحتوى: '+e.message);}
-}
-function renderBlocks(){
- const body=$('blocksBody');body.replaceChildren();
- contentBlocks.forEach(b=>{
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${esc(b.block_code)}</td><td>${esc(b.title)}</td><td>${esc(b.sort_order)}</td><td><span class="status ${b.is_visible?'approved':'blocked'}">${b.is_visible?'ظاهر':'مخفي'}</span></td><td></td>`;
-  const btn=document.createElement('button');btn.className='btn';btn.textContent=b.is_visible?'إخفاء':'إظهار';
-  btn.onclick=async()=>{try{await verifyOwner();const {error}=await supabaseClient.from('nova_content_blocks').update({is_visible:!b.is_visible,updated_at:new Date().toISOString()}).eq('id',b.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}};
-  tr.lastElementChild.append(btn);body.append(tr);
- });
- if(!contentBlocks.length)body.innerHTML='<tr><td colspan="5">لا توجد بلوكات.</td></tr>';
-}
-function renderContentFiles(){
- const q=($('contentSearch')?.value||'').toLowerCase(),f=$('contentFilterBlock')?.value||'';
- const body=$('contentFilesBody');if(!body)return;body.replaceChildren();
- contentFiles.filter(x=>(!f||x.block_code===f)&&(!q||[x.title,x.subject_name].some(v=>(v||'').toLowerCase().includes(q)))).forEach(x=>{
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td class="file-name">${esc(x.title)}</td><td>${esc(x.subject_name)}</td><td>${esc(x.block_code)}</td><td>${esc(x.category)}</td><td><span class="status ${x.is_visible?'approved':'blocked'}">${x.is_visible?'ظاهر':'مخفي'}</span></td><td><div class="actions"></div></td>`;
-  const a=tr.querySelector('.actions');
-  const edit=document.createElement('button');edit.className='btn';edit.textContent='تعديل';edit.onclick=()=>editContentFile(x);
-  const toggle=document.createElement('button');toggle.className='btn';toggle.textContent=x.is_visible?'إخفاء':'إظهار';toggle.onclick=()=>toggleContentFile(x);
-  const del=document.createElement('button');del.className='btn danger';del.textContent='حذف';del.onclick=()=>deleteContentFile(x);
-  a.append(edit,toggle,del);body.append(tr);
- });
- if(!body.children.length)body.innerHTML='<tr><td colspan="6">لا توجد ملفات مسجلة.</td></tr>';
-}
-function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('fileFormTitle').textContent='إضافة محاضرة أو ملف PDF';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF';$('cancelEditBtn').hidden=true;}
-function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name;$('contentBlock').value=x.block_code;$('contentCategory').value=x.category;$('contentFile').value='';$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
-async function saveContentFile(){
- const title=$('contentTitle').value.trim(),subject=$('contentSubject').value.trim(),block=$('contentBlock').value,category=$('contentCategory').value,file=$('contentFile').files[0],btn=$('saveContentBtn');
- if(!title||!subject){message('contentMsg','اكتب عنوان الملف واسم المادة.');return;}
- if(!editingContentId&&!file){message('contentMsg','اختر ملف PDF أولاً.');return;}
- if(file&&(file.type!=='application/pdf'||file.size>52428800)){message('contentMsg','الملف يجب أن يكون PDF وأقل من 50 MB.');return;}
- btn.disabled=true;
- try{
-  await verifyOwner();
-  if(editingContentId){
-   const old=contentFiles.find(x=>x.id===editingContentId);
-   let path=old.storage_path;
-   if(file){
-    const newPath=`${block}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-    const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(newPath,file,{contentType:'application/pdf',upsert:false});if(up)throw up;
-    const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;path=newPath;
-   }
-   const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,storage_path:path,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
-  }else{
-   const path=`${block}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-   const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;
-   const {error:ins}=await supabaseClient.from('nova_content_files').insert({title,subject_name:subject,block_code:block,category,storage_path:path,is_visible:true});if(ins){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw ins;}
-  }
-  resetContentForm();await loadContent();message('contentMsg','تم حفظ الملف بنجاح.');
- }catch(e){message('contentMsg','فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
-}
-async function toggleContentFile(x){try{await verifyOwner();const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!x.is_visible,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}}
-async function deleteContentFile(x){
- if(!confirm(`حذف "${x.title}" نهائيًا؟`))return;
- try{await verifyOwner();const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}
-}
-
-document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
-  if(b.dataset.view==='content')loadContent();
-}));
-supabaseClient.auth.onAuthStateChange(()=>{setTimeout(showApp,0)});
-showApp();
-</script>
-</body>
-</html>
+    renderUsers();updateS
