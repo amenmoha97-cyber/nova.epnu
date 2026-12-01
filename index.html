@@ -1694,6 +1694,14 @@ body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px 
 .dash-hero,.dash-stat-card,.tasks-card,.continue-card,.activity-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.dash-hero{background:var(--beige-card)!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
 @media(max-width:850px){.n2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.n2-work{grid-template-columns:1fr}.n2-art{opacity:.28;width:55%}.n2-hero{min-height:230px}.nav-tabs{position:sticky;top:0;z-index:90}.n2-search-key{display:none}}@media(max-width:480px){.n2-card{padding:14px}.n2-resume{align-items:flex-start;flex-direction:column}.n2-hero h1{font-size:31px}.n2-grid{gap:9px}.n2-hero{padding:23px}.user-control{gap:5px}.n2-hero-actions{gap:7px}.n2-btn{padding:8px 11px}.n2-header-search span{display:none}}@media(prefers-reduced-motion:reduce){.n2-hero,.n2-card{animation:none}.n2-btn,.n2-block{transition:none}}
 
+
+/* Restored NOVA homepage banner carousel */
+.n2-home-carousel{margin:22px 0 28px}
+.n2-home-carousel .carousel-container{width:100%;overflow:hidden;border-radius:18px}
+.n2-home-carousel .carousel-slides img{display:block;width:100%;height:auto;object-fit:cover}
+.n2-home-carousel .home-credit{text-align:center;margin:9px 0 14px;color:var(--beige-light);font-size:.82rem}
+.n2-home-carousel .stats-bar{margin-top:12px}
+.n2-home-carousel .carousel-indicators{display:flex;justify-content:center;gap:8px;margin-top:12px}
 </style>
 <script>
         function triggerFormEntrance(formEl) {
@@ -1934,13 +1942,13 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         <div class="loader" id="globalLoader"></div>
 
         <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">NOVA / Medical learning</div><h1>Excellence starts here.</h1><p id="n2Welcome">Your knowledge. Your progress. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button><button class="n2-btn" onclick="showSection('workspace')">Study workspace</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
-<div class="n2-grid" id="n2Metrics"></div><div class="n2-heading"><h2>Continue your journey</h2><button class="n2-btn" onclick="showSection('dashboard')">My dashboard</button></div><div class="n2-card n2-resume" id="n2Resume"></div><div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div><details class="n2-home-legacy"><summary>إعلانات المنصة ومعلومات الجلسة</summary>
+<div class="n2-home-carousel" aria-label="NOVA announcements">
             <div class="carousel-container" id="mainCarousel">
                 <div class="carousel-slides" id="carouselSlides">
-                    <div class="carousel-slide active" data-index="0"><img src="banner.jpg" alt="Slide 1"></div>
-                    <div class="carousel-slide" data-index="1"><img src="banner2.jpg" alt="Slide 2"></div>
-                    <div class="carousel-slide" data-index="2"><img src="amin.jpg" alt="Slide 3"></div>
-                    <div class="carousel-slide" data-index="3"><img src="banner4.jpg" alt="Slide 4"></div>
+                    <div class="carousel-slide active" data-index="0"><img src="banner.jpg" alt="NOVA banner 1"></div>
+                    <div class="carousel-slide" data-index="1"><img src="banner2.jpg" alt="NOVA banner 2"></div>
+                    <div class="carousel-slide" data-index="2"><img src="amin.jpg" alt="NOVA banner 3"></div>
+                    <div class="carousel-slide" data-index="3"><img src="banner4.jpg" alt="NOVA banner 4"></div>
                 </div>
                 <div class="carousel-indicators" id="carouselIndicators"></div>
             </div>
@@ -1950,10 +1958,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 <div class="stat-item"><i class="fa-solid fa-file-pdf"></i> الملفات: <strong id="totalFiles">0</strong></div>
                 <div class="stat-item"><i class="fa-solid fa-clock"></i> وقت الجلسة: <strong id="sessionTime">00:00</strong></div>
             </div>
-            <div class="contact-btn-wrapper">
-                <a href="https://wa.me/201098919599" target="_blank" class="contact-btn"><i class="fa-brands fa-whatsapp"></i> تواصل</a>
-            </div>
-        </details></div>
+        </div>
+<div class="n2-grid" id="n2Metrics"></div><div class="n2-heading"><h2>Continue your journey</h2><button class="n2-btn" onclick="showSection('dashboard')">My dashboard</button></div><div class="n2-card n2-resume" id="n2Resume"></div><div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div>
+        <div class="contact-btn-wrapper" style="display:flex;justify-content:center;margin:28px 0 8px;">
+            <a href="https://wa.me/201098919599" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="تواصل معنا عبر واتساب"><i class="fa-brands fa-whatsapp"></i> تواصل معنا</a>
+        </div></div>
 
         <div class="section-content" id="workspaceSection"><div class="n2-heading"><h2>Study workspace</h2><span class="n2-muted">Your personal learning space</span></div><div class="n2-work"><section class="n2-card"><h2>Smart revision</h2><p class="n2-muted">المراجعات المستحقة للملفات التي درستها.</p><div id="n2Reviews" class="n2-list"></div></section><section class="n2-card"><h2>Flashcards</h2><form onsubmit="n2AddCard(event)"><input id="n2Question" placeholder="Question" required><input id="n2Answer" placeholder="Answer" required><button class="n2-btn n2-primary">Add flashcard</button></form><div id="n2Cards" class="n2-list"></div></section><section class="n2-card"><h2>Personal notes</h2><div id="n2Notes" class="n2-list"></div></section><section class="n2-card"><h2>Study planner</h2><p class="n2-muted">نظّم يومك باستخدام مهامك ومواعيدك الحالية.</p><div class="n2-list"><button class="n2-btn" onclick="showSection('dashboard')">Today’s tasks</button><button class="n2-btn" onclick="showSection('other')">Appointments & focus timer</button><button class="n2-btn" onclick="showSection('saved')">Saved resources</button></div></section></div></div>
         <div class="section-content" id="dashboardSection">
