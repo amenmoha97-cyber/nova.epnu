@@ -111,33 +111,23 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
 
         <section class="view" id="view-timetable">
-          <div class="maincard">
-            <div class="sectionhead">
-              <div><h3>إدارة الجدول الدراسي</h3><p>أضف المواعيد وانشرها ليتمكن الطلاب من مشاهدتها.</p></div>
-              <button class="btn" type="button" id="refreshTimetable">تحديث</button>
-            </div>
-            <form id="timetableForm" class="formgrid">
-              <input type="hidden" id="ttId">
-              <label>عنوان المحاضرة / النشاط<input id="ttTitle" required maxlength="180" placeholder="مثال: CVS — Cardiac Cycle"></label>
-              <label>البلوك<select id="ttBlock"><option value="">عام / جميع البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></label>
-              <label>تاريخ ووقت البداية<input id="ttStart" type="datetime-local" required></label>
-              <label>تاريخ ووقت النهاية (اختياري)<input id="ttEnd" type="datetime-local"></label>
-              <label>المكان<input id="ttLocation" maxlength="180" placeholder="قاعة / Online"></label>
-              <label>رابط المحاضرة (اختياري)<input id="ttUrl" type="url" placeholder="https://..."></label>
-              <label style="grid-column:1/-1">وصف إضافي<textarea id="ttDescription" rows="3" maxlength="1000" placeholder="تفاصيل الموعد..."></textarea></label>
-              <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap">
-                <button class="btn primary" type="submit" id="ttSave">حفظ الموعد</button>
-                <button class="btn" type="button" id="ttCancel">إلغاء التعديل</button>
-              </div>
-            </form>
-            <div class="msg" id="ttMsg"></div>
-          </div>
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>المواعيد المسجلة</h3><p>يمكنك تعديلها أو نشرها أو حذفها.</p></div></div>
-            <div class="tablewrap"><table><thead><tr><th>العنوان</th><th>البلوك</th><th>الموعد</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="ttRows"><tr><td colspan="5">اضغط تحديث لتحميل المواعيد.</td></tr></tbody></table></div>
-          </div>
-        </section>
-        <section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
+ <div class="maincard">
+  <div class="sectionhead"><div><h3>جداول الأسابيع بالصور</h3><p>اختر البلوك والأسبوع ثم ارفع صورة الجدول.</p></div><button class="btn" type="button" id="wsgRefresh">تحديث</button></div>
+  <form id="wsgForm" class="formgrid">
+   <label>البلوك<select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
+   <label>رقم الأسبوع<input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
+   <label>اسم الأسبوع (اختياري)<input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
+   <label>صورة الجدول (JPG / PNG / WEBP)<input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <div style="grid-column:1/-1"><button class="btn primary" id="wsgUpload" type="submit">رفع صورة الجدول</button></div>
+  </form>
+  <div class="msg" id="wsgMsg"></div>
+ </div>
+ <div class="maincard">
+  <div class="sectionhead"><div><h3>الصور المرفوعة</h3><p>يمكنك نشر الصورة أو إخفاءها أو حذفها.</p></div></div>
+  <div id="wsgAdminList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div>
+ </div>
+</section>
+<section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
         <section class="view" id="view-settings">
 <div class="maincard"><h3>إعدادات المنصة</h3>
 <div class="stats" style="margin-top:16px">
@@ -209,61 +199,6 @@ async function signIn(){
   await showApp();
 }
 async function signOut(){await supabaseClient.auth.signOut();users=[];$('adminApp').classList.add('hidden');$('loginCard').classList.remove('hidden');$('signOutBtn').hidden=true;message('loginMsg','تم تسجيل الخروج.');}
-
-let timetableRows=[];
-function escapeHtml(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(chr(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;');}
-function ttLocal(value){if(!value)return '';const d=new Date(value);const pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;}
-function ttDate(value){return new Date(value).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});}
-function resetTimetableForm(){ $('timetableForm').reset();$('ttId').value='';$('ttSave').textContent='حفظ الموعد';}
-async function loadTimetable(){
-  message('ttMsg','جارٍ تحميل المواعيد...');
-  try{
-    await verifyOwner();
-    const {data,error}=await supabaseClient.from('nova_timetable').select('*').order('starts_at',{ascending:true});
-    if(error)throw error;
-    timetableRows=data||[];
-    $('ttRows').innerHTML=timetableRows.length?timetableRows.map(x=>`<tr>
-      <td>${escapeHtml(x.title)}</td><td>${escapeHtml(x.block_code||'عام')}</td>
-      <td>${ttDate(x.starts_at)}</td><td>${x.is_published?'منشور':'مسودة'}</td>
-      <td><button class="btn" type="button" data-tt-edit="${x.id}">تعديل</button>
-      <button class="btn" type="button" data-tt-publish="${x.id}">${x.is_published?'إخفاء':'نشر'}</button>
-      <button class="btn danger" type="button" data-tt-delete="${x.id}">حذف</button></td></tr>`).join(''):'<tr><td colspan="5">لا توجد مواعيد حتى الآن.</td></tr>';
-    message('ttMsg',`تم تحميل ${timetableRows.length} موعدًا.`);
-  }catch(e){message('ttMsg','تعذر تحميل الجدول: '+e.message);}
-}
-$('timetableForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  try{
-    await verifyOwner();
-    const start=new Date($('ttStart').value);
-    const end=$('ttEnd').value?new Date($('ttEnd').value):null;
-    if(end&&end<=start)throw new Error('وقت النهاية يجب أن يكون بعد البداية.');
-    const row={title:$('ttTitle').value.trim(),block_code:$('ttBlock').value||null,
-      starts_at:start.toISOString(),ends_at:end?end.toISOString():null,
-      location:$('ttLocation').value.trim()||null,meeting_url:$('ttUrl').value.trim()||null,
-      description:$('ttDescription').value.trim()||null};
-    const id=$('ttId').value;
-    const result=id?await supabaseClient.from('nova_timetable').update(row).eq('id',id):
-      await supabaseClient.from('nova_timetable').insert({...row,created_by:(await supabaseClient.auth.getUser()).data.user.id});
-    if(result.error)throw result.error;
-    resetTimetableForm();message('ttMsg','تم حفظ الموعد. يمكنك نشره من قائمة المواعيد.');await loadTimetable();
-  }catch(err){message('ttMsg','تعذر الحفظ: '+err.message);}
-});
-$('ttRows').addEventListener('click',async e=>{
-  const edit=e.target.closest('[data-tt-edit]'),pub=e.target.closest('[data-tt-publish]'),del=e.target.closest('[data-tt-delete]');
-  try{
-    await verifyOwner();
-    if(edit){const x=timetableRows.find(v=>v.id===edit.dataset.ttEdit);if(!x)return;
-      $('ttId').value=x.id;$('ttTitle').value=x.title;$('ttBlock').value=x.block_code||'';
-      $('ttStart').value=ttLocal(x.starts_at);$('ttEnd').value=ttLocal(x.ends_at);
-      $('ttLocation').value=x.location||'';$('ttUrl').value=x.meeting_url||'';$('ttDescription').value=x.description||'';
-      $('ttSave').textContent='حفظ التعديلات';window.scrollTo({top:0,behavior:'smooth'});return;}
-    if(pub){const x=timetableRows.find(v=>v.id===pub.dataset.ttPublish);const {error}=await supabaseClient.from('nova_timetable').update({is_published:!x.is_published}).eq('id',x.id);if(error)throw error;await loadTimetable();return;}
-    if(del){if(!confirm('هل تريد حذف هذا الموعد نهائيًا؟'))return;const {error}=await supabaseClient.from('nova_timetable').delete().eq('id',del.dataset.ttDelete);if(error)throw error;await loadTimetable();}
-  }catch(err){message('ttMsg','تعذر تنفيذ العملية: '+err.message);}
-});
-$('ttCancel').addEventListener('click',resetTimetableForm);
-$('refreshTimetable').addEventListener('click',loadTimetable);
 
 async function loadSystemStatus(){
   const set=(id,value,color)=>{const el=$(id);if(el){el.textContent=value;if(color)el.style.color=color;}};
@@ -474,5 +409,58 @@ supabaseClient.auth.onAuthStateChange(()=>{setTimeout(showApp,0)});
 showApp();
 document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
 </script>
+
+<script>
+const WSG_BUCKET='nova-weekly-schedules';
+let wsgRows=[];
+const wsgEsc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+async function wsgLoad(){
+ const box=$('wsgAdminList');box.textContent='جارٍ تحميل الصور...';
+ try{
+  await verifyOwner();
+  const {data,error}=await supabaseClient.from('nova_weekly_schedules').select('*').order('block_code').order('week_number').order('sort_order');
+  if(error)throw error;wsgRows=data||[];
+  if(!wsgRows.length){box.textContent='لا توجد صور جداول حتى الآن.';return;}
+  box.innerHTML='';
+  for(const row of wsgRows){
+   const {data:signed,error:se}=await supabaseClient.storage.from(WSG_BUCKET).createSignedUrl(row.image_path,900);
+   const card=document.createElement('article');card.className='maincard';
+   card.innerHTML=`${!se&&signed?.signedUrl?`<img src="${signed.signedUrl}" alt="جدول ${wsgEsc(row.block_code)} أسبوع ${row.week_number}" style="width:100%;height:170px;object-fit:contain;background:#101010;border-radius:10px">`:'<div class="notice">تعذر تحميل معاينة الصورة</div>'}
+    <h4>${wsgEsc(row.block_code)} — Week ${row.week_number}</h4><p>${wsgEsc(row.week_title||'')}</p><p>${row.is_published?'منشور':'مخفي'}</p>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-wsg-toggle="${row.id}">${row.is_published?'إخفاء':'نشر'}</button><button class="btn danger" data-wsg-delete="${row.id}">حذف</button></div>`;
+   box.append(card);
+  }
+ }catch(e){box.textContent='تعذر تحميل الصور: '+e.message;}
+}
+$('wsgForm').addEventListener('submit',async e=>{
+ e.preventDefault();const file=$('wsgImage').files[0],block=$('wsgBlock').value,week=Number($('wsgWeek').value);
+ const btn=$('wsgUpload');btn.disabled=true;
+ try{
+  await verifyOwner();
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw new Error('اختر صورة JPG أو PNG أو WEBP بحجم أقل من 10 MB.');
+  const path=`${block}/week-${week}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  const {error:up}=await supabaseClient.storage.from(WSG_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(up)throw up;
+  const {data:userData}=await supabaseClient.auth.getUser();
+  const {error:ins}=await supabaseClient.from('nova_weekly_schedules').insert({block_code:block,week_number:week,week_title:$('wsgTitle').value.trim()||`Week ${week}`,image_path:path,created_by:userData.user.id,is_published:false});
+  if(ins){await supabaseClient.storage.from(WSG_BUCKET).remove([path]);throw ins;}
+  $('wsgForm').reset();$('wsgBlock').value=block;$('wsgMsg').textContent='تم رفع الصورة كمسودة. انشرها من قائمة الصور بعد مراجعتها.';await wsgLoad();
+ }catch(err){$('wsgMsg').textContent='فشل الرفع: '+err.message;}
+ finally{btn.disabled=false;}
+});
+$('wsgAdminList').addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wsg-toggle]'),d=e.target.closest('[data-wsg-delete]');
+ try{
+  await verifyOwner();
+  if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!row.is_published}).eq('id',row.id);if(error)throw error;await wsgLoad();}
+  if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
+   const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
+   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
+ }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
+});
+$('wsgRefresh').addEventListener('click',wsgLoad);
+document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
+</script>
+
 </body>
 </html>
