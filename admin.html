@@ -75,7 +75,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
         <section class="view" id="view-users">
           <div class="maincard">
-            <div class="sectionhead"><div><h3>إدارة المستخدمين</h3><p>اعتماد الحسابات أو رفضها أو إيقافها وإعادة تفعيلها.</p></div><button class="btn" onclick="loadUsers()"><i class="fa-solid fa-rotate"></i> تحديث القائمة</button></div>
+            <div class="sectionhead"><div><h3>إدارة المستخدمين</h3><p>اعتماد الحسابات أو رفضها أو إيقافها أو حذف حسابات الطلاب نهائيًا.</p></div><button class="btn" onclick="loadUsers()"><i class="fa-solid fa-rotate"></i> تحديث القائمة</button></div>
             <div class="toolbar"><input class="field" id="userSearch" placeholder="ابحث بالبريد أو الاسم..." oninput="renderUsers()"><select class="field" id="statusFilter" onchange="renderUsers()"><option value="">كل الحالات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select></div>
             <div class="tablewrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الحالة</th><th>الصلاحية</th><th>تاريخ الانتهاء</th><th>إجراءات</th></tr></thead><tbody id="usersBody"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
             <div class="msg" id="usersMsg"></div>
@@ -262,9 +262,32 @@ function renderUsers(){
       const b=document.createElement('button');b.className='btn'+(statusValue==='approved'?' primary':'');b.textContent=text;
       b.addEventListener('click',()=>setAccess(u,statusValue,b));actions.append(b);
     }
+    if(!u.is_admin && u.user_id){
+      const b=document.createElement('button');b.className='btn danger';b.type='button';b.textContent='حذف الحساب نهائيًا';
+      b.addEventListener('click',()=>deleteStudentAccount(u,b));actions.append(b);
+    }
     body.append(tr);
   }
   if(!filtered.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="6">لا توجد نتائج.</td>';body.append(tr);}
+}
+async function deleteStudentAccount(user,button){
+  if(user.is_admin || !user.user_id)return;
+  const label=user.email||user.user_id;
+  if(!confirm(`حذف الحساب ${label} نهائيًا؟ سيتم حذف بيانات الدخول وسجل الصلاحيات. لا يمكن التراجع.`))return;
+  if(prompt('للتأكيد النهائي، اكتب DELETE')!=='DELETE')return;
+  button.disabled=true;
+  try{
+    if(await verifyOwner()!==true)throw new Error('غير مصرح بالعملية.');
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!sessionData.session || sessionData.session.user.id===user.user_id)throw new Error('لا يمكن حذف حسابك.');
+    const {data,error}=await supabaseClient.rpc('nova_admin_delete_user',{p_user_id:user.user_id});
+    if(error)throw error;
+    if(data!==true)throw new Error('لم يؤكد الخادم نجاح الحذف.');
+    users=users.filter(u=>u.user_id!==user.user_id);renderUsers();updateStats();
+    await loadUsers();
+    message('usersMsg','تم حذف الحساب نهائيًا: '+label);
+  }catch(e){message('usersMsg','تعذر حذف الحساب: '+e.message);button.disabled=false;}
 }
 async function setAccess(user,status,button){
   const label={approved:'اعتماد',pending:'إرجاع للمراجعة',rejected:'رفض',blocked:'إيقاف'}[status];
