@@ -157,7 +157,7 @@ const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let users = [];
 const $ = id => document.getElementById(id);
-const isEmbeddedOwnerConsole = new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window;
+const isEmbeddedOwnerConsole = (()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin;}catch(_){return false;}})();
 let ownerSessionReceived = false;
 let appInitPromise = null;
 function message(id,text){$(id).textContent=text||''}
@@ -496,4 +496,4 @@ $('contentStorage').addEventListener('change',()=>{
 $('contentStorage').dispatchEvent(new Event('change'));
 
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('activ
+  document.querySelectorAll('.side button').forEach
