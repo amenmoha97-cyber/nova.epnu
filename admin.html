@@ -104,6 +104,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF</button>
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
             </div>
+            <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
             <div class="notice" id="contentUploadNotice">Supabase: PDF حتى 50 MB. Google Drive: PDF حتى 1 GB وفق حد الدالة المنشورة. عند التعديل يمكن تغيير البيانات دون إعادة رفع الملف.</div>
             <div id="googleUploadProgress" hidden style="margin-top:12px"><progress id="googleUploadBar" value="0" max="100" style="width:100%"></progress><div class="msg" id="googleUploadStatus"></div></div>
           </div>
@@ -338,6 +339,7 @@ const NOVA_DRIVE_MAX_BYTES=1073741824;
 const NOVA_DRIVE_CHUNK_BYTES=8*1024*1024;
 let novaGoogleAccessToken=null,novaGoogleTokenClient=null;
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
+function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
 function connectGoogleDrive(){
  if(!window.google?.accounts?.oauth2){message('contentMsg','تعذر تحميل تسجيل Google. حدّث الصفحة وحاول مرة أخرى.');return;}
  novaGoogleTokenClient=google.accounts.oauth2.initTokenClient({
@@ -455,12 +457,13 @@ function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.titl
 async function saveContentFile(){
  const title=$('contentTitle').value.trim(),subject=$('contentSubject').value.trim(),block=$('contentBlock').value,category=$('contentCategory').value,file=$('contentFile').files[0],btn=$('saveContentBtn');
  const storage=$('contentStorage').value;
- if(!title||!subject){message('contentMsg','اكتب عنوان الملف واسم المادة.');return;}
- if(!editingContentId&&!file){message('contentMsg','اختر ملف PDF أولاً.');return;}
- if(file&&file.type!=='application/pdf'){message('contentMsg','اختر ملف PDF.');return;}
- if(file&&storage==='supabase'&&file.size>52428800){message('contentMsg','حد Supabase الحالي في هذه اللوحة 50 MB. اختر Google Drive لملف أكبر.');return;}
- if(file&&storage==='drive'&&file.size>NOVA_DRIVE_MAX_BYTES){message('contentMsg','الدالة المنشورة تقبل ملفات حتى 1 GB.');return;}
+ if(!title||!subject){contentUploadMessage('اكتب عنوان الملف واسم المادة.');return;}
+ if(!editingContentId&&!file){contentUploadMessage('اختر ملف PDF أولاً.');return;}
+ if(file&&file.type!=='application/pdf'){contentUploadMessage('اختر ملف PDF.');return;}
+ if(file&&storage==='supabase'&&file.size>52428800){contentUploadMessage('حد Supabase الحالي في هذه اللوحة 50 MB. اختر Google Drive لملف أكبر.');return;}
+ if(file&&storage==='drive'&&file.size>NOVA_DRIVE_MAX_BYTES){contentUploadMessage('الدالة المنشورة تقبل ملفات حتى 1 GB.');return;}
  btn.disabled=true;
+ contentUploadMessage('جارٍ التحقق من صلاحية الحساب وبدء رفع الملف...');
  try{
   await verifyOwner();
   if(file&&storage==='drive'){
@@ -480,8 +483,8 @@ async function saveContentFile(){
   }else if(editingContentId){
    const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
   }
-  resetContentForm();await loadContent();message('contentMsg','تم حفظ الملف بنجاح.');
- }catch(e){message('contentMsg','فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
+  resetContentForm();await loadContent();contentUploadMessage('تم حفظ الملف بنجاح.');
+ }catch(e){contentUploadMessage('فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
 }
 async function toggleContentFile(x){try{await verifyOwner();const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!x.is_visible,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}}
 async function deleteContentFile(x){
@@ -591,12 +594,4 @@ $('wsgAdminList').addEventListener('click',async e=>{
   if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!row.is_published}).eq('id',row.id);if(error)throw error;await wsgLoad();}
   if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
    const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
-   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
- }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
-});
-$('wsgRefresh').addEventListener('click',wsgLoad);
-document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
-</script>
-
-</body>
-</html>
+   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoa
