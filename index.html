@@ -2909,11 +2909,33 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             } catch (e) {}
             return files.filter(f => !isAudioUrl(f.url));
         }
-        function setNovaPdfSource(url) {
+        let novaPdfSourceRequest = 0;
+        async function setNovaPdfSource(url) {
+            const requestId = ++novaPdfSourceRequest;
             const frame = document.getElementById('pdfFrame');
             const wrap = frame.closest('.pdf-frame-wrap');
             let drive = false;
             let source = url || 'about:blank';
+            const driveMarker = 'nova-drive://';
+            if (source.startsWith(driveMarker)) {
+                frame.src = 'about:blank';
+                try {
+                    const fileId = decodeURIComponent(source.slice(driveMarker.length));
+                    const { data, error } = await supabaseClient.functions.invoke('google-drive-files', {
+                        body: { action: 'download-ticket', fileId }
+                    });
+                    if (error) throw error;
+                    if (!data?.url) throw new Error(data?.error || 'لم يصل رابط تنزيل صالح من Drive.');
+                    if (requestId !== novaPdfSourceRequest) return;
+                    wrap.classList.remove('drive-view');
+                    frame.src = data.url;
+                } catch (error) {
+                    if (requestId !== novaPdfSourceRequest) return;
+                    console.error('NOVA Drive download:', error);
+                    alert('تعذر فتح الملف من Google Drive: ' + error.message);
+                }
+                return;
+            }
             try {
                 const parsed = new URL(source, location.href);
                 drive = parsed.hostname === 'drive.google.com' || parsed.hostname === 'docs.google.com';
@@ -2922,6 +2944,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     if (match) { parsed.pathname = '/file/d/' + match[1] + '/preview'; source = parsed.href; }
                 }
             } catch (_) {}
+            if (requestId !== novaPdfSourceRequest) return;
             wrap.classList.toggle('drive-view', drive);
             frame.src = source;
         }
@@ -4476,7 +4499,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             try {
                 const [{ data: rows, error: filesError }, { data: visibleBlocks, error: blocksError }] = await Promise.all([
                     supabaseClient.from('nova_content_files')
-                        .select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at')
+                        .select('id, block_code, subject_name, category, title, storage_path, drive_file_id, drive_mime_type, is_visible, sort_order, created_at')
                         .eq('is_visible', true)
                         .order('sort_order', { ascending: true })
                         .order('created_at', { ascending: true }),
@@ -4506,14 +4529,20 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
                     const subjectName = String(row.subject_name || '').trim();
-                    if (!subjectName || !row.storage_path) continue;
+                    if (!subjectName || (!row.storage_path && !row.drive_file_id)) continue;
 
-                    const { data: signedData, error: signedError } = await supabaseClient
-                        .storage.from('nova-academic-files')
-                        .createSignedUrl(row.storage_path, 60 * 60);
-                    if (signedError || !signedData?.signedUrl) {
-                        console.warn('NOVA Admin file URL unavailable:', row.title, signedError);
-                        continue;
+                    let fileUrl = '';
+                    if (row.drive_file_id) {
+                        fileUrl = 'nova-drive://' + encodeURIComponent(row.drive_file_id);
+                    } else {
+                        const { data: signedData, error: signedError } = await supabaseClient
+                            .storage.from('nova-academic-files')
+                            .createSignedUrl(row.storage_path, 60 * 60);
+                        if (signedError || !signedData?.signedUrl) {
+                            console.warn('NOVA Admin file URL unavailable:', row.title, signedError);
+                            continue;
+                        }
+                        fileUrl = signedData.signedUrl;
                     }
 
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
@@ -4527,9 +4556,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                     const blockData = subjectFiles[subjectName][row.block_code];
                     const file = {
                         name: row.title,
-                        url: signedData.signedUrl,
+                        url: fileUrl,
                         __novaAdminFile: true,
-                        __novaAdminFileId: row.id
+                        __novaAdminFileId: row.id,
+                        __novaDriveFileId: row.drive_file_id || null
                     };
                     if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
                         if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
