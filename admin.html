@@ -157,7 +157,9 @@ const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let users = [];
 const $ = id => document.getElementById(id);
-const isEmbeddedOwnerConsole = (()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin;}catch(_){return false;}})();
+// Any iframe must use the parent-session handoff; the parent-origin check below
+// still rejects messages from other origins without reading parent.location.
+const isEmbeddedOwnerConsole = window.parent !== window;
 let ownerSessionReceived = false;
 let appInitPromise = null;
 function message(id,text){$(id).textContent=text||''}
@@ -496,4 +498,105 @@ $('contentStorage').addEventListener('change',()=>{
 $('contentStorage').dispatchEvent(new Event('change'));
 
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.side button').forEach
+  document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
+  if(b.dataset.view==='content')loadContent();
+  if(b.dataset.view==='timetable')loadTimetable();
+  if(b.dataset.view==='overview')loadSystemStatus();if(b.dataset.view==='settings')loadPlatformSettings();
+}));
+
+// Embedded owner console: wait for the same-origin NOVA session message.
+if(isEmbeddedOwnerConsole){
+  $('loginCard').classList.add('hidden');
+  $('adminApp').classList.add('hidden');
+  $('signOutBtn').hidden=true;
+  $('ownerState').textContent='WAITING FOR NOVA SESSION';
+  window.addEventListener('message',async event=>{
+    if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='NOVA_OWNER_SESSION')return;
+    try{
+      const session=event.data.session;
+      if(!session?.access_token||!session?.refresh_token)throw new Error('جلسة NOVA غير صالحة.');
+      ownerSessionReceived=true;
+      const {error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+      if(error)throw error;
+      await showApp();
+    }catch(error){
+      ownerSessionReceived=false;
+      $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
+      $('ownerState').textContent='ACCESS DENIED';
+      console.error('NOVA owner session rejected:',error);
+    }
+  });
+}else{
+  $('loginCard').classList.remove('hidden');
+  $('ownerState').textContent='OWNER ACCESS';
+  showApp();
+}
+
+supabaseClient.auth.onAuthStateChange((event)=>{
+  if(event==='SIGNED_OUT'){
+    users=[];$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
+    if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR NOVA SESSION';}
+    else{$('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';}
+    return;
+  }
+  if(!isEmbeddedOwnerConsole&&event==='INITIAL_SESSION')setTimeout(showApp,0);
+  if(isEmbeddedOwnerConsole&&ownerSessionReceived&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))setTimeout(showApp,0);
+});
+document.getElementById('refreshPlatformSettings')?.addEventListener('click',loadPlatformSettings);
+</script>
+
+<script>
+const WSG_BUCKET='nova-weekly-schedules';
+let wsgRows=[];
+const wsgEsc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+async function wsgLoad(){
+ const box=$('wsgAdminList');box.textContent='جارٍ تحميل الصور...';
+ try{
+  await verifyOwner();
+  const {data,error}=await supabaseClient.from('nova_weekly_schedules').select('*').order('block_code').order('week_number').order('sort_order');
+  if(error)throw error;wsgRows=data||[];
+  if(!wsgRows.length){box.textContent='لا توجد صور جداول حتى الآن.';return;}
+  box.innerHTML='';
+  for(const row of wsgRows){
+   const {data:signed,error:se}=await supabaseClient.storage.from(WSG_BUCKET).createSignedUrl(row.image_path,900);
+   const card=document.createElement('article');card.className='maincard';
+   card.innerHTML=`${!se&&signed?.signedUrl?`<img src="${signed.signedUrl}" alt="جدول ${wsgEsc(row.block_code)} أسبوع ${row.week_number}" style="width:100%;height:170px;object-fit:contain;background:#101010;border-radius:10px">`:'<div class="notice">تعذر تحميل معاينة الصورة</div>'}
+    <h4>${wsgEsc(row.block_code)} — Week ${row.week_number}</h4><p>${wsgEsc(row.week_title||'')}</p><p>${row.is_published?'منشور':'مخفي'}</p>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-wsg-toggle="${row.id}">${row.is_published?'إخفاء':'نشر'}</button><button class="btn danger" data-wsg-delete="${row.id}">حذف</button></div>`;
+   box.append(card);
+  }
+ }catch(e){box.textContent='تعذر تحميل الصور: '+e.message;}
+}
+$('wsgForm').addEventListener('submit',async e=>{
+ e.preventDefault();const file=$('wsgImage').files[0],block=$('wsgBlock').value,week=Number($('wsgWeek').value);
+ const btn=$('wsgUpload');btn.disabled=true;
+ try{
+  await verifyOwner();
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw new Error('اختر صورة JPG أو PNG أو WEBP بحجم أقل من 10 MB.');
+  const path=`${block}/week-${week}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  const {error:up}=await supabaseClient.storage.from(WSG_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(up)throw up;
+  const {data:userData}=await supabaseClient.auth.getUser();
+  const {error:ins}=await supabaseClient.from('nova_weekly_schedules').insert({block_code:block,week_number:week,week_title:$('wsgTitle').value.trim()||`Week ${week}`,image_path:path,created_by:userData.user.id,is_published:false});
+  if(ins){await supabaseClient.storage.from(WSG_BUCKET).remove([path]);throw ins;}
+  $('wsgForm').reset();$('wsgBlock').value=block;$('wsgMsg').textContent='تم رفع الصورة كمسودة. انشرها من قائمة الصور بعد مراجعتها.';await wsgLoad();
+ }catch(err){$('wsgMsg').textContent='فشل الرفع: '+err.message;}
+ finally{btn.disabled=false;}
+});
+$('wsgAdminList').addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wsg-toggle]'),d=e.target.closest('[data-wsg-delete]');
+ try{
+  await verifyOwner();
+  if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!row.is_published}).eq('id',row.id);if(error)throw error;await wsgLoad();}
+  if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
+   const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
+   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
+ }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
+});
+$('wsgRefresh').addEventListener('click',wsgLoad);
+document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
+</script>
+
+</body>
+</html>
