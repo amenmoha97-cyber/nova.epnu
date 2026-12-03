@@ -97,6 +97,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               <input class="field" id="contentSubject" placeholder="اسم المادة">
               <select class="field" id="contentBlock"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
               <select class="field" id="contentCategory"><option>Lectures</option><option>Prelabs</option><option>Records</option><option>From Doctor</option><option>Past Exams</option></select>
+              <button class="btn" type="button" id="googleConnectBtn" onclick="connectGoogleDrive()">
+  <i class="fa-brands fa-google"></i>
+  ربط Google Drive
+</button>
+<span id="googleConnectionStatus" class="pill">Google غير متصل</span>
+              
               <input class="field" id="contentFile" type="file" accept="application/pdf">
               <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF</button>
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
@@ -373,7 +379,234 @@ async function reorderContentFiles(fromId,toId){
 }
 function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('fileFormTitle').textContent='إضافة محاضرة أو ملف PDF';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF';$('cancelEditBtn').hidden=true;}
 function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name;$('contentBlock').value=x.block_code;$('contentCategory').value=x.category;$('contentFile').value='';$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
-async function saveContentFile(){
+
+// ========================================
+// NOVA - GOOGLE DRIVE CONNECTION
+// ========================================
+
+const NOVA_GOOGLE_CLIENT_ID =
+  '514045493729-9nrkjhpchmgcda5613ehkng01od2hejr.apps.googleusercontent.com';
+
+let novaGoogleAccessToken = null;
+let novaGoogleTokenClient = null;
+
+const NOVA_MAX_FILE_SIZE = 1024 * 1024 * 1024;
+const NOVA_CHUNK_SIZE = 8 * 1024 * 1024;
+
+function connectGoogleDrive() {
+  if (!window.google?.accounts?.oauth2) {
+    alert('Google Sign-In لم يتم تحميله. حدّث الصفحة وحاول مرة أخرى.');
+    return;
+  }
+
+  novaGoogleTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: NOVA_GOOGLE_CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/drive',
+    callback: (result) => {
+      if (result.error || !result.access_token) {
+        alert('فشل الاتصال بحساب Google.');
+        return;
+      }
+
+      novaGoogleAccessToken = result.access_token;
+
+      const status = document.getElementById('googleConnectionStatus');
+      if (status) status.textContent = 'Google متصل بنجاح';
+
+      const button = document.getElementById('googleConnectBtn');
+      if (button) button.innerHTML =
+        '<i class="fa-brands fa-google"></i> Google متصل';
+
+      alert('تم ربط Google Drive بنجاح.');
+    }
+  });
+
+  novaGoogleTokenClient.requestAccessToken({
+    prompt: 'consent'
+  });
+}
+
+// ========================================
+// SUPABASE EDGE FUNCTION
+// ========================================
+
+async function novaDriveFunction(payload) {
+  const { data, error } =
+    await supabaseClient.functions.invoke(
+      'google-drive-files',
+      { body: payload }
+    );
+
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+
+  return data;
+}
+
+// ========================================
+// RESUMABLE GOOGLE DRIVE UPLOAD
+// ========================================
+
+async function novaUploadToGoogleDrive(file, metadata) {
+  if (!novaGoogleAccessToken) {
+    throw new Error('اربط Google Drive أولاً.');
+  }
+
+  if (file.size > NOVA_MAX_FILE_SIZE) {
+    throw new Error('الحد الأقصى لحجم الملف هو 1 GB.');
+  }
+
+  const start = await novaDriveFunction({
+    action: 'start-upload',
+    name: file.name,
+    mimeType: file.type || 'application/octet-stream',
+    size: file.size,
+    blockCode: metadata.block,
+    googleAccessToken: novaGoogleAccessToken
+  });
+
+  if (!start.sessionUri) {
+    throw new Error('لم يتم إنشاء جلسة الرفع.');
+  }
+
+  const progressBox = document.getElementById('googleUploadProgress');
+  const progressBar = document.getElementById('googleUploadBar');
+  const progressText = document.getElementById('googleUploadStatus');
+
+  if (progressBox) progressBox.style.display = 'block';
+
+  let offset = 0;
+  let uploadedFile = null;
+
+  while (offset < file.size) {
+    const end = Math.min(offset + NOVA_CHUNK_SIZE, file.size);
+    const chunk = file.slice(offset, end);
+
+    const result = await fetch(start.sessionUri, {
+      method: 'PUT',
+      headers: {
+        'Content-Length': String(chunk.size),
+        'Content-Range':
+          `bytes ${offset}-${end - 1}/${file.size}`
+      },
+      body: chunk
+    });
+
+    if (result.status === 308) {
+      offset = end;
+    } else if (result.ok) {
+      uploadedFile = await result.json();
+      offset = end;
+    } else {
+      throw new Error(
+        'فشل رفع الملف إلى Google Drive: ' +
+        await result.text()
+      );
+    }
+
+    const percentage = Math.round(offset / file.size * 100);
+
+    if (progressBar) progressBar.value = percentage;
+    if (progressText) {
+      progressText.textContent =
+        `جاري الرفع: ${percentage}%`;
+    }
+  }
+
+  if (!uploadedFile?.id) {
+    throw new Error('لم يتم استلام معرف الملف من Google Drive.');
+  }
+
+  if (progressText) {
+    progressText.textContent = 'جاري تسجيل الملف في NOVA...';
+  }
+
+  const saved = await novaDriveFunction({
+    action: 'complete-upload',
+    fileId: uploadedFile.id,
+    title: metadata.title,
+    subject: metadata.subject,
+    blockCode: metadata.block,
+    category: metadata.category,
+    replaceId: metadata.replaceId || null
+  });
+
+  if (progressText) {
+    progressText.textContent = 'اكتمل رفع الملف وحفظه بنجاح.';
+  }
+
+  return saved;
+}
+
+// ========================================
+// REPLACEMENT FOR OLD saveContentFile()
+// ========================================
+
+async function saveContentFile() {
+  const title = $('contentTitle').value.trim();
+  const subject = $('contentSubject').value.trim();
+  const block = $('contentBlock').value;
+  const category = $('contentCategory').value;
+  const file = $('contentFile').files[0];
+  const btn = $('saveContentBtn');
+
+  if (!title || !subject) {
+    message('contentMsg', 'اكتب عنوان الملف واسم المادة.');
+    return;
+  }
+
+  if (!editingContentId && !file) {
+    message('contentMsg', 'اختر ملفاً أولاً.');
+    return;
+  }
+
+  if (file && file.size > NOVA_MAX_FILE_SIZE) {
+    message('contentMsg', 'الحد الأقصى لحجم الملف 1 GB.');
+    return;
+  }
+
+  btn.disabled = true;
+
+  try {
+    await verifyOwner();
+
+    // Editing metadata without uploading a new file
+    if (editingContentId && !file) {
+      const { error } = await supabaseClient
+        .from('nova_content_files')
+        .update({
+          title,
+          subject_name: subject,
+          block_code: block,
+          category,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', editingContentId);
+
+      if (error) throw error;
+    } else {
+      await novaUploadToGoogleDrive(file, {
+        title,
+        subject,
+        block,
+        category,
+        replaceId: editingContentId
+      });
+    }
+
+    resetContentForm();
+    await loadContent();
+
+    message('contentMsg', 'تم حفظ الملف بنجاح.');
+
+  } catch (error) {
+    console.error('NOVA Google Drive upload:', error);
+    message('contentMsg', 'فشل الحفظ: ' + error.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
  const title=$('contentTitle').value.trim(),subject=$('contentSubject').value.trim(),block=$('contentBlock').value,category=$('contentCategory').value,file=$('contentFile').files[0],btn=$('saveContentBtn');
  if(!title||!subject){message('contentMsg','اكتب عنوان الملف واسم المادة.');return;}
  if(!editingContentId&&!file){message('contentMsg','اختر ملف PDF أولاً.');return;}
