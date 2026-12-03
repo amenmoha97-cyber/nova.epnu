@@ -27,7 +27,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 @media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
 .content-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.file-name{max-width:240px;overflow-wrap:anywhere}.drag-handle{display:inline-block;cursor:grab;color:var(--gold2);font-size:18px;padding:3px 10px;user-select:none}.dragging{opacity:.4}.drag-over{outline:2px dashed var(--gold);outline-offset:-3px}@media(min-width:851px){.shell{max-width:none;width:100%;min-height:100vh;padding:clamp(14px,2vw,28px)}.layout{min-height:calc(100vh - 150px)}.content{min-width:0}}body{min-height:100vh}
 </style>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+
 </head>
 <body>
 <div class="shell">
@@ -91,22 +91,21 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="msg" id="contentMsg"></div>
           </div>
           <div class="maincard">
-            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو ملف</h3><p>Supabase يقبل PDF حتى 50 MB؛ وGoogle Drive يقبل PDF أو MP3 حتى 1 GB.</p></div></div>
+            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو ملف</h3><p>Supabase يقبل ملفات PDF حتى 50 MB.</p></div></div>
             <div class="toolbar">
               <input class="field" id="contentTitle" placeholder="عنوان المحاضرة / الملف">
               <input class="field" id="contentSubject" placeholder="اسم المادة">
               <select class="field" id="contentBlock"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
               <select class="field" id="contentCategory"><option>Lectures</option><option>Prelabs</option><option>Records</option><option>From Doctor</option><option>Past Exams</option></select>
-              <select class="field" id="contentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase Storage — حتى 50 MB</option><option value="drive">Google Drive — حتى 1 GB</option></select>
-              <button class="btn" type="button" id="googleConnectBtn" onclick="connectGoogleDrive()"><i class="fa-brands fa-google"></i> ربط Google Drive</button>
-              <span id="googleConnectionStatus" class="pill">Google غير متصل</span>
-              <input class="field" id="contentFile" type="file" accept=".pdf,.mp3,application/pdf,audio/mpeg">
+              
+              
+              
+              <input class="field" id="contentFile" type="file" accept="application/pdf,.pdf">
               <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF</button>
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
             </div>
             <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
-            <div class="notice" id="contentUploadNotice">Supabase: PDF حتى 50 MB. Google Drive: PDF أو MP3 حتى 1 GB وفق حد الدالة المنشورة. عند التعديل يمكن تغيير البيانات دون إعادة رفع الملف.</div>
-            <div id="googleUploadProgress" hidden style="margin-top:12px"><progress id="googleUploadBar" value="0" max="100" style="width:100%"></progress><div class="msg" id="googleUploadStatus"></div></div>
+            <div class="notice" id="contentUploadNotice">Supabase Storage: ملفات PDF حتى 50 MB.</div></div>
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة NOVA ومخزن الملفات.</p></div></div>
@@ -333,59 +332,8 @@ async function setAccess(user,status,button){
 
 let contentFiles=[], contentBlocks=[], editingContentId=null;
 const CONTENT_BUCKET='nova-academic-files';
-const NOVA_DRIVE_FUNCTION='google-drive-files';
-const NOVA_GOOGLE_CLIENT_ID='514045493729-9nrkjhpchmgcda5613ehkng01od2hejr.apps.googleusercontent.com';
-const NOVA_DRIVE_MAX_BYTES=1073741824;
-const NOVA_DRIVE_CHUNK_BYTES=8*1024*1024;
-let novaGoogleAccessToken=null,novaGoogleTokenClient=null;
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
 function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
-function novaContentMimeType(file){return /\.mp3$/i.test(file.name)?'audio/mpeg':(file.type||'application/pdf');}
-function connectGoogleDrive(){
- if(!window.google?.accounts?.oauth2){message('contentMsg','تعذر تحميل تسجيل Google. حدّث الصفحة وحاول مرة أخرى.');return;}
- novaGoogleTokenClient=google.accounts.oauth2.initTokenClient({
-  client_id:NOVA_GOOGLE_CLIENT_ID,
-  scope:'https://www.googleapis.com/auth/drive',
-  callback:result=>{
-   if(result.error||!result.access_token){$('googleConnectionStatus').textContent='Google غير متصل';message('contentMsg','تعذر ربط Google Drive: '+(result.error||'لم يصل رمز الوصول.'));return;}
-   novaGoogleAccessToken=result.access_token;$('googleConnectionStatus').textContent='Google متصل';message('contentMsg','تم ربط Google Drive.');
-  }
- });
- novaGoogleTokenClient.requestAccessToken();
-}
-async function novaDriveFunction(payload){
- const {data,error}=await supabaseClient.functions.invoke(NOVA_DRIVE_FUNCTION,{body:payload});
- if(error)throw new Error(error.message||'تعذر الاتصال بدالة Google Drive.');
- if(data?.error)throw new Error(data.error);
- return data;
-}
-async function novaUploadToGoogleDrive(file,metadata){
- if(!novaGoogleAccessToken)throw new Error('اربط Google Drive أولًا من الزر الموجود بجوار اختيار التخزين.');
- const start=await novaDriveFunction({action:'start-upload',name:file.name,mimeType:novaContentMimeType(file),size:file.size,blockCode:metadata.block,googleAccessToken:novaGoogleAccessToken});
- if(!start?.sessionUri)throw new Error('لم تُرجع دالة Drive رابط جلسة الرفع.');
- const progress=$('googleUploadProgress'),bar=$('googleUploadBar'),status=$('googleUploadStatus');
- progress.hidden=false;bar.value=0;status.textContent='جارٍ الرفع إلى Google Drive...';
- let offset=0,uploadedFile=null;
- while(offset<file.size){
-  const end=Math.min(offset+NOVA_DRIVE_CHUNK_BYTES,file.size);
-  const result=await fetch(start.sessionUri,{method:'PUT',headers:{'Content-Range':`bytes ${offset}-${end-1}/${file.size}`},body:file.slice(offset,end)});
-  if(result.status===308){
-   const received=result.headers.get('Range');
-   const match=received&&received.match(/bytes=0-(\d+)/);
-   if(!match)throw new Error('لم يرجع Google نطاق البيانات التي استلمها؛ أعد المحاولة أو افحص سجل رفع Drive.');
-   const nextOffset=Number(match[1])+1;
-   if(nextOffset<=offset)throw new Error('رفع Google Drive لم يتقدم. أعد المحاولة.');
-   offset=nextOffset;
-  }else if(result.ok){uploadedFile=await result.json();offset=file.size;}
-  else throw new Error('فشل رفع Google Drive: '+(await result.text()).slice(0,500));
-  const percentage=Math.min(100,Math.round(offset/file.size*100));bar.value=percentage;status.textContent=`جارٍ الرفع إلى Google Drive: ${percentage}%`;
- }
- if(!uploadedFile?.id)throw new Error('اكتمل النقل دون استلام معرف الملف من Google Drive.');
- status.textContent='جارٍ تسجيل الملف في NOVA...';
- const saved=await novaDriveFunction({action:'complete-upload',fileId:uploadedFile.id,title:metadata.title,subject:metadata.subject,blockCode:metadata.block,category:metadata.category});
- if(!saved?.ok)throw new Error('لم تؤكد دالة Drive تسجيل الملف في NOVA.');
- status.textContent='اكتمل رفع الملف وتسجيله في NOVA.';
-}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -428,7 +376,7 @@ function renderContentFiles(){
   .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||new Date(a.created_at)-new Date(b.created_at));
  visible.forEach(x=>{
   const tr=document.createElement('tr');tr.draggable=true;tr.dataset.contentId=x.id;tr.dataset.group=contentGroupKey(x);tr.title='اسحب الصف لتغيير ترتيبه داخل نفس المادة والتصنيف والبلوك';
-   tr.innerHTML=`<td><span class="drag-handle" aria-label="اسحب للترتيب" title="اسحب للترتيب">☰</span></td><td class="file-name">${esc(x.title)}</td><td>${esc(x.subject_name)}</td><td>${esc(x.block_code)}</td><td>${esc(x.category)}</td><td><span class="status ${x.drive_file_id?'pending':'approved'}">${x.drive_file_id?'Google Drive':'Supabase'}</span></td><td><span class="status ${x.is_visible?'approved':'blocked'}">${x.is_visible?'ظاهر':'مخفي'}</span></td><td><div class="actions"></div></td>`;
+   tr.innerHTML=`<td><span class="drag-handle" aria-label="اسحب للترتيب" title="اسحب للترتيب">☰</span></td><td class="file-name">${esc(x.title)}</td><td>${esc(x.subject_name)}</td><td>${esc(x.block_code)}</td><td>${esc(x.category)}</td><td><span class="status approved">Supabase</span></td><td><span class="status ${x.is_visible?'approved':'blocked'}">${x.is_visible?'ظاهر':'مخفي'}</span></td><td><div class="actions"></div></td>`;
   tr.addEventListener('dragstart',e=>{draggedContentId=x.id;tr.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',x.id);});
   tr.addEventListener('dragend',()=>{draggedContentId=null;tr.classList.remove('dragging');body.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));});
   tr.addEventListener('dragover',e=>{if(draggedContentId&&tr.dataset.group===contentGroupKey(contentFiles.find(z=>z.id===draggedContentId)||{})){e.preventDefault();tr.classList.add('drag-over');}});
@@ -452,56 +400,25 @@ async function reorderContentFiles(fromId,toId){
  try{await verifyOwner();for(let i=0;i<group.length;i++){const item=group[i],next=(i+1)*10;if(Number(item.sort_order)!==next){const {error}=await supabaseClient.from('nova_content_files').update({sort_order:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error)throw error;item.sort_order=next;}}contentFiles=contentFiles.map(x=>group.find(g=>g.id===x.id)||x);renderContentFiles();message('contentMsg','تم حفظ ترتيب الملفات.');}
  catch(e){message('contentMsg','تعذر حفظ الترتيب: '+e.message);await loadContent();}
 }
-function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('contentStorage').value='supabase';$('contentStorage').dispatchEvent(new Event('change'));$('fileFormTitle').textContent='إضافة محاضرة أو ملف';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف';$('cancelEditBtn').hidden=true;$('googleUploadProgress').hidden=true;}
-function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name;$('contentBlock').value=x.block_code;$('contentCategory').value=x.category;$('contentStorage').value=x.drive_file_id?'drive':'supabase';$('contentFile').value='';$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
+function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('fileFormTitle').textContent='إضافة محاضرة أو ملف PDF';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF';$('cancelEditBtn').hidden=true;}
+function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name;$('contentBlock').value=x.block_code;$('contentCategory').value=x.category;$('contentFile').value='';$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
 
 async function saveContentFile(){
  const title=$('contentTitle').value.trim(),subject=$('contentSubject').value.trim(),block=$('contentBlock').value,category=$('contentCategory').value,file=$('contentFile').files[0],btn=$('saveContentBtn');
- const storage=$('contentStorage').value;
  if(!title||!subject){contentUploadMessage('اكتب عنوان الملف واسم المادة.');return;}
  if(!editingContentId&&!file){contentUploadMessage('اختر ملف PDF أولاً.');return;}
- const mimeType=file?novaContentMimeType(file):'';
- if(file&&storage==='supabase'&&mimeType!=='application/pdf'){contentUploadMessage('Supabase يقبل PDF فقط. اختر Google Drive لرفع ملف MP3.');return;}
- if(file&&storage==='drive'&&!['application/pdf','audio/mpeg'].includes(mimeType)){contentUploadMessage('Google Drive في هذه اللوحة يقبل ملفات PDF أو MP3 فقط.');return;}
- if(file&&storage==='supabase'&&file.size>52428800){contentUploadMessage('حد Supabase الحالي في هذه اللوحة 50 MB. اختر Google Drive لملف أكبر.');return;}
- if(file&&storage==='drive'&&file.size>NOVA_DRIVE_MAX_BYTES){contentUploadMessage('الدالة المنشورة تقبل ملفات حتى 1 GB.');return;}
- btn.disabled=true;
- contentUploadMessage('جارٍ التحقق من صلاحية الحساب وبدء رفع الملف...');
- try{
-  await verifyOwner();
-  if(file&&storage==='drive'){
-   if(editingContentId)throw new Error('لرفع ملف Drive جديد، ألغِ التعديل أولًا ثم ارفع الملف؛ الدالة المنشورة لا توفر حذف الملف القديم من Drive.');
-   await novaUploadToGoogleDrive(file,{title,subject,block,category});
-  }else if(file&&storage==='supabase'&&editingContentId){
-   const old=contentFiles.find(x=>x.id===editingContentId);
-   if(old?.drive_file_id)throw new Error('لا يمكن استبدال ملف Drive بملف Supabase من هذا النموذج؛ ألغِ التعديل وارفعه كملف جديد.');
-   const newPath=`${block}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-   const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(newPath,file,{contentType:'application/pdf',upsert:false});if(up)throw up;
-   const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm){await supabaseClient.storage.from(CONTENT_BUCKET).remove([newPath]);throw rm;}
-   const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,storage_path:newPath,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
-  }else if(file&&storage==='supabase'){
-   const path=`${block}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-   const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;
-   const {error:ins}=await supabaseClient.from('nova_content_files').insert({title,subject_name:subject,block_code:block,category,storage_path:path,is_visible:true});if(ins){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw ins;}
-  }else if(editingContentId){
-   const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
-  }
+ if(file&&(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))){contentUploadMessage('اختر ملف PDF.');return;}
+ if(file&&file.size>52428800){contentUploadMessage('حد Supabase الحالي 50 MB.');return;}
+ btn.disabled=true;contentUploadMessage('جارٍ رفع الملف إلى Supabase...');
+ try{await verifyOwner();
+  if(file&&editingContentId){const old=contentFiles.find(x=>x.id===editingContentId);const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,storage_path:path,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
+  }else if(file){const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;const {error:ins}=await supabaseClient.from('nova_content_files').insert({title,subject_name:subject,block_code:block,category,storage_path:path,is_visible:true});if(ins){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw ins;}}
+  else {const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;}
   resetContentForm();await loadContent();contentUploadMessage('تم حفظ الملف بنجاح.');
  }catch(e){contentUploadMessage('فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
 }
 async function toggleContentFile(x){try{await verifyOwner();const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!x.is_visible,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}}
-async function deleteContentFile(x){
-  if(x.drive_file_id&&!confirm(`إزالة "${x.title}" من NOVA؟ سيبقى الملف الأصلي في مجلد Google Drive لأن الدالة الحالية لا توفر إجراء حذف.`))return;
-  if(!x.drive_file_id&&!confirm(`حذف "${x.title}" نهائيًا؟`))return;
-  try{await verifyOwner();if(!x.drive_file_id){const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;}const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}
-}
-
-$('contentStorage').addEventListener('change',()=>{
- const drive=$('contentStorage').value==='drive';
- $('googleConnectBtn').hidden=!drive;$('googleConnectionStatus').hidden=!drive;
- $('contentUploadNotice').textContent=drive?'Google Drive: PDF أو MP3 حتى 1 GB وفق حد الدالة المنشورة. الرفع يتم مباشرة إلى Drive على أجزاء قابلة للاستئناف.':'Supabase: PDF فقط حتى 50 MB في واجهة NOVA. اختر Google Drive لرفع MP3 أو ملف أكبر.';
-});
-$('contentStorage').dispatchEvent(new Event('change'));
+async function deleteContentFile(x){if(!confirm(`حذف "${x.title}" نهائيًا؟`))return;try{await verifyOwner();const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}}
 
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
@@ -594,4 +511,15 @@ $('wsgAdminList').addEventListener('click',async e=>{
  const t=e.target.closest('[data-wsg-toggle]'),d=e.target.closest('[data-wsg-delete]');
  try{
   await verifyOwner();
-  if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!
+  if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!row.is_published}).eq('id',row.id);if(error)throw error;await wsgLoad();}
+  if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
+   const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
+   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
+ }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
+});
+$('wsgRefresh').addEventListener('click',wsgLoad);
+document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
+</script>
+
+</body>
+</html>
