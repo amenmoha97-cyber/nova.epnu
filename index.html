@@ -810,25 +810,21 @@
         .block-card p { color: var(--beige-light); font-size: 0.9rem; line-height: 1.6; }
         .block-card.file-section-lectures { border-color: rgba(212,175,55,0.75); border-right: 4px solid #D4AF37; }
         .block-card.file-section-prelabs  { border-color: rgba(52,152,219,0.75); border-right: 4px solid #3498DB; }
-        .block-card.file-section-records  { border-color: rgba(46,204,113,0.75); border-right: 4px solid #2ECC71; }
         .block-card.file-section-doctor   { border-color: rgba(155,89,182,0.75); border-right: 4px solid #9B59B6; }
         .block-card.file-section-exams    { border-color: rgba(230,126,34,0.75); border-right: 4px solid #E67E22; }
         .block-card.file-section-questionbank { border-color: rgba(6,182,212,0.75); border-right: 4px solid #06B6D4; }
         .block-card.file-section-lectures .file-section-title { color: #D4AF37; border-bottom-color: rgba(212,175,55,0.55); }
         .block-card.file-section-prelabs  .file-section-title { color: #3498DB; border-bottom-color: rgba(52,152,219,0.55); }
-        .block-card.file-section-records  .file-section-title { color: #2ECC71; border-bottom-color: rgba(46,204,113,0.55); }
         .block-card.file-section-doctor   .file-section-title { color: #9B59B6; border-bottom-color: rgba(155,89,182,0.55); }
         .block-card.file-section-exams    .file-section-title { color: #E67E22; border-bottom-color: rgba(230,126,34,0.55); }
         .block-card.file-section-questionbank .file-section-title { color: #06B6D4; border-bottom-color: rgba(6,182,212,0.55); }
         .block-card.file-section-lectures .file-section-title i,
         .block-card.file-section-prelabs  .file-section-title i,
-        .block-card.file-section-records  .file-section-title i,
         .block-card.file-section-doctor   .file-section-title i,
         .block-card.file-section-exams    .file-section-title i,
         .block-card.file-section-questionbank .file-section-title i { color: inherit; }
         [data-theme="light"] .block-card.file-section-lectures .file-section-title { color: #B58A2A; }
         [data-theme="light"] .block-card.file-section-prelabs  .file-section-title { color: #2980B9; }
-        [data-theme="light"] .block-card.file-section-records  .file-section-title { color: #27AE60; }
         [data-theme="light"] .block-card.file-section-doctor   .file-section-title { color: #8E44AD; }
         [data-theme="light"] .block-card.file-section-exams    .file-section-title { color: #CA6F1E; }
         [data-theme="light"] .block-card.file-section-questionbank .file-section-title { color: #0E7490; }
@@ -2389,7 +2385,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             if (!data) return [];
             const out = [];
             const d = data['Data'] || {};
-            ['Lectures', 'Prelabs', 'Records'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
+            ['Lectures', 'Prelabs'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
             (data['From Doctor'] || []).forEach(f => out.push(f));
             (data['Past Exams'] || []).forEach(f => out.push(f));
             (data['Question Bank'] || []).forEach(f => out.push(f));
@@ -2402,7 +2398,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const base = {
                 lectures: (d['Lectures'] || []).length,
                 prelabs: (d['Prelabs'] || []).length,
-                records: (d['Records'] || []).length,
                 pastExams: (data && data['Past Exams'] || []).length,
                 doctor: (data && data['From Doctor'] || []).length,
                 questionBank: (data && data['Question Bank'] || []).length,
@@ -2466,12 +2461,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     badge.innerHTML = `<i class="fa-solid ${info.icon}"></i> ${info.text}`;
                 }
                 const vals = card.querySelectorAll('.bd-stat-value');
-                if (vals.length >= 5) {
+                if (vals.length >= 4) {
                     vals[0].innerText = st.lectures;
                     vals[1].innerText = st.prelabs;
-                    vals[2].innerText = st.records;
-                    vals[3].innerText = st.pastExams;
-                    vals[4].innerText = st.doctor;
+                    vals[2].innerText = st.pastExams;
+                    vals[3].innerText = st.doctor;
                 }
             });
         }
@@ -3379,7 +3373,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="bd-stats-row">
                         <div class="bd-stat"><i class="fa-solid fa-chalkboard-user"></i><span class="bd-stat-value">${stats.lectures}</span><span class="bd-stat-label">Lectures</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-flask"></i><span class="bd-stat-value">${stats.prelabs}</span><span class="bd-stat-label">Prelabs</span></div>
-                        <div class="bd-stat"><i class="fa-solid fa-microphone"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
                     </div>
@@ -3453,7 +3446,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -3488,7 +3480,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -4451,7 +4442,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
         // Load published NOVA Admin uploads into the existing student subject/block lists.
-        // Existing hard-coded resources are preserved; only records tagged __novaAdminFile are replaced.
+        // Existing hard-coded resources are preserved; NOVA Admin rows are injected by category.
         async function loadNOVAAdminFiles() {
             try {
                 const [{ data: rows, error: filesError }, { data: visibleBlocks, error: blocksError }] = await Promise.all([
@@ -4472,7 +4463,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 // Clear old injected rows so refreshing never duplicates them.
                 Object.values(subjectFiles).forEach(subject => {
                     Object.values(subject || {}).forEach(block => {
-                        ['Lectures', 'Prelabs', 'Records'].forEach(category => {
+                        ['Lectures', 'Prelabs'].forEach(category => {
                             const list = block?.Data?.[category];
                             if (Array.isArray(list)) block.Data[category] = list.filter(f => !f.__novaAdminFile);
                         });
@@ -4485,17 +4476,30 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
+                    if (!['Lectures', 'Prelabs', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
                     const subjectName = String(row.subject_name || '').trim();
                     if (!subjectName || !row.storage_path) continue;
 
-                    const { data: signedData, error: signedError } = await supabaseClient
+                    let fileUrl = '';
+                    if (row.storage_path.startsWith('r2:')) {
+                        const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', {
+                            body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) }
+                        });
+                        if (ticketError || !ticket?.url) {
+                            console.warn('NOVA R2 file URL unavailable:', row.title, ticketError || ticket);
+                            continue;
+                        }
+                        fileUrl = ticket.url;
+                    } else {
+                        const { data: signedData, error: signedError } = await supabaseClient
                             .storage.from('nova-academic-files')
                             .createSignedUrl(row.storage_path, 60 * 60);
                         if (signedError || !signedData?.signedUrl) {
                             console.warn('NOVA Admin file URL unavailable:', row.title, signedError);
                             continue;
                         }
-                    const fileUrl = signedData.signedUrl;
+                        fileUrl = signedData.signedUrl;
+                    }
 
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
                     if (!subjectFiles[subjectName][row.block_code]) {
@@ -4512,8 +4516,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         __novaAdminFile: true,
                         __novaAdminFileId: row.id,
                     };
-                    if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
-                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
+                    if (['Lectures', 'Prelabs'].includes(row.category)) {
+                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [] };
                         if (!Array.isArray(blockData.Data[row.category])) blockData.Data[row.category] = [];
                         blockData.Data[row.category].push(file);
                     } else if (row.category === 'From Doctor' || row.category === 'Past Exams') {
@@ -4526,6 +4530,39 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 console.error('NOVA Admin content could not be loaded:', error);
                 // Do not block student access if the optional content feed is unavailable.
             }
+        }
+
+        let novaContentRealtimeChannel = null;
+        let novaContentRefreshTimer = null;
+        function novaRefreshVisibleContent() {
+            clearTimeout(novaContentRefreshTimer);
+            novaContentRefreshTimer = setTimeout(async () => {
+                await loadNOVAAdminFiles();
+                const activeId = document.querySelector('.section-content.active')?.id;
+                if (activeId === 'coreSection') renderCoreSubjects();
+                if (activeId === 'subjectDetailSection' && currentSubject) openSubject(currentSubject);
+                if (activeId === 'dashboardSection') renderDashboard();
+                if (activeId === 'homeSection') n2Home();
+                if (activeId === 'savedSection') renderSavedSection();
+                if (document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
+                updateStats();
+            }, 350);
+        }
+        function novaSubscribeContentRealtime() {
+            if (novaContentRealtimeChannel) return;
+            const connect = () => {
+                novaContentRealtimeChannel = supabaseClient.channel('nova-live-content')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'nova_content_files' }, novaRefreshVisibleContent)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'nova_content_blocks' }, novaRefreshVisibleContent)
+                    .subscribe(status => {
+                        if (status === 'SUBSCRIBED') novaRefreshVisibleContent();
+                        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                            novaContentRealtimeChannel = null;
+                            setTimeout(connect, 5000);
+                        }
+                    });
+            };
+            connect();
         }
     </script>
 <div class="n2-search" id="n2SearchDialog" role="dialog" aria-modal="true" aria-label="Global search"><div class="n2-search-panel"><div class="n2-heading" style="margin:0"><h2>Search NOVA</h2><button class="n2-btn" onclick="n2CloseSearch()">Esc ×</button></div><input id="n2SearchInput" placeholder="Search lecture, subject, block…" oninput="n2Results(this.value)"><div id="n2SearchResults"></div></div></div>
@@ -4573,7 +4610,7 @@ async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!ownerAccess){novaGate('NOVA تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('NOVA maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 await novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();novaSubscribeContentRealtime();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
@@ -4728,4 +4765,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  }
  document.getElementById('nwBlock').addEventListener('change',()=>fillWeeks(document.getElementById('nwBlock').value));
 })();
-</sc
+</script>
+
+</body>
+</html>
