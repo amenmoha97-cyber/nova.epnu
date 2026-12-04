@@ -2180,14 +2180,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         </div>
     </div>
 
-    <div id="telegramRecordModal" class="modal" style="display:none;">
-        <div class="modal-content" style="max-width:760px;width:min(760px,96vw);">
-            <button class="close-btn" onclick="document.getElementById('telegramRecordModal').style.display='none'">إغلاق</button>
-            <h2 id="telegramRecordTitle" style="color:var(--gold-primary);margin:0 0 14px"></h2>
-            <div id="telegramRecordEmbed" style="min-height:120px"></div>
-        </div>
-    </div>
-
     <div id="pdfViewerModal" class="modal" style="display:none;">
         <div class="modal-content">
             <div class="pdf-viewer-toolbar">
@@ -2238,11 +2230,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </style>
 
     <script>
-        window.novaRecordAudioUrls = window.novaRecordAudioUrls || new Set();
-        function telegramPostId(url){try{const u=new URL(url),host=u.hostname.toLowerCase();if(!['t.me','www.t.me','telegram.me','www.telegram.me'].includes(host))return'';let p=u.pathname.split('/').filter(Boolean);if(p[0]==='s')p.shift();if(!p.length||p[0]==='c'||p[0]==='joinchat')return'';const ids=p.slice(1).filter(x=>/^\d+$/.test(x));return ids.length?p[0]+'/'+ids[ids.length-1]:'';}catch(_){return'';}}
-        function isTelegramRecordUrl(url){return !!telegramPostId(url);}
-        function isAudioUrl(url) { const value=String(url||'');if(isTelegramRecordUrl(value))return false;return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(value)||window.novaRecordAudioUrls.has(value); }
-        function openTelegramRecord(url,title,subject,block,type,subType){const post=telegramPostId(url);if(!post){window.open(url,'_blank','noopener');return;}document.getElementById('telegramRecordTitle').textContent=title||'تسجيل تيليجرام';const host=document.getElementById('telegramRecordEmbed');host.replaceChildren();const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';script.setAttribute('data-telegram-post',post);script.setAttribute('data-width','100%');host.appendChild(script);document.getElementById('telegramRecordModal').style.display='flex';setLastOpened({url,name:title,subject,block,type,subType,fileType:'telegram'});}
+        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(String(url||'')); }
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -2255,71 +2243,71 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
         const subjectFiles = {
             'Anatomy': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'Heart Anatomy', url: 'Heart-Anatomy.pdf' }, { name: 'محاضرة B2-2', url: 'files/anatomy/B2/Lectures/lec2.pdf' }], 'Prelabs': [{ name: 'Prelab B2-1', url: 'files/anatomy/B2/Prelabs/prelab1.pdf' }], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/anatomy/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/anatomy/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/anatomy/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/anatomy/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/anatomy/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/anatomy/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/anatomy/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/anatomy/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/anatomy/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/anatomy/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/anatomy/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'Heart Anatomy', url: 'Heart-Anatomy.pdf' }, { name: 'محاضرة B2-2', url: 'files/anatomy/B2/Lectures/lec2.pdf' }], 'Prelabs': [{ name: 'Prelab B2-1', url: 'files/anatomy/B2/Prelabs/prelab1.pdf' }] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/anatomy/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/anatomy/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/anatomy/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/anatomy/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/anatomy/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/anatomy/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/anatomy/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/anatomy/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/anatomy/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/anatomy/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/anatomy/B5/PastExams/exam2024.pdf' }] },
             },
             'Biochemistry': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/biochemistry/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/biochemistry/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/biochemistry/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/biochemistry/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/biochemistry/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/biochemistry/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/biochemistry/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/biochemistry/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/biochemistry/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/biochemistry/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/biochemistry/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/biochemistry/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/biochemistry/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/biochemistry/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/biochemistry/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/biochemistry/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/biochemistry/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/biochemistry/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/biochemistry/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/biochemistry/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/biochemistry/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/biochemistry/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/biochemistry/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/biochemistry/B5/PastExams/exam2024.pdf' }] },
             },
             'Parasitology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/parasitology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/parasitology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/parasitology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/parasitology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/parasitology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/parasitology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/parasitology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/parasitology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/parasitology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/parasitology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/parasitology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/parasitology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/parasitology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/parasitology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/parasitology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/parasitology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/parasitology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/parasitology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/parasitology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/parasitology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/parasitology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/parasitology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/parasitology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/parasitology/B5/PastExams/exam2024.pdf' }] },
             },
             'Pathology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pathology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pathology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pathology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pathology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pathology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pathology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pathology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pathology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pathology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pathology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pathology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pathology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pathology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pathology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pathology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pathology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pathology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pathology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pathology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pathology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pathology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pathology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pathology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pathology/B5/PastExams/exam2024.pdf' }] },
             },
             'Physiology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/physiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/physiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/physiology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/physiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/physiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/physiology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/physiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/physiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/physiology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/physiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/physiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/physiology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/physiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/physiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/physiology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/physiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/physiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/physiology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/physiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/physiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/physiology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/physiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/physiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/physiology/B5/PastExams/exam2024.pdf' }] },
             },
             'Pharmacology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pharmacology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pharmacology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pharmacology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pharmacology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pharmacology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pharmacology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pharmacology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pharmacology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pharmacology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pharmacology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pharmacology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pharmacology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/pharmacology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/pharmacology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/pharmacology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/pharmacology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/pharmacology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/pharmacology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/pharmacology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/pharmacology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/pharmacology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/pharmacology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/pharmacology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/pharmacology/B5/PastExams/exam2024.pdf' }] },
             },
             'Microbiology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/microbiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/microbiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/microbiology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/microbiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/microbiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/microbiology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/microbiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/microbiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/microbiology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/microbiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/microbiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/microbiology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/microbiology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/microbiology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/microbiology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/microbiology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/microbiology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/microbiology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/microbiology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/microbiology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/microbiology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/microbiology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/microbiology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/microbiology/B5/PastExams/exam2024.pdf' }] },
             },
             'Histology': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/histology/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/histology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/histology/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/histology/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/histology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/histology/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/histology/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/histology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/histology/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/histology/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/histology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/histology/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/histology/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/histology/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/histology/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/histology/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/histology/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/histology/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/histology/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/histology/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/histology/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/histology/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/histology/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/histology/B5/PastExams/exam2024.pdf' }] },
             },
             'Community': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/community/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/community/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/community/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/community/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/community/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/community/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/community/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/community/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/community/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/community/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/community/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/community/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/community/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/community/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/community/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/community/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/community/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/community/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/community/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/community/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/community/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/community/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/community/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/community/B5/PastExams/exam2024.pdf' }] },
             },
             'Family': {
-                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/family/B2/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/family/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/family/B2/PastExams/exam2024.pdf' }] },
-                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/family/B3/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/family/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/family/B3/PastExams/exam2024.pdf' }] },
-                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/family/B4/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/family/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/family/B4/PastExams/exam2024.pdf' }] },
-                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/family/B5/Lectures/lec1.pdf' }], 'Prelabs': [], 'Records': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/family/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/family/B5/PastExams/exam2024.pdf' }] },
+                'B2': { 'Data': { 'Lectures': [{ name: 'محاضرة B2-1', url: 'files/family/B2/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B2', url: 'files/family/B2/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B2 2024', url: 'files/family/B2/PastExams/exam2024.pdf' }] },
+                'B3': { 'Data': { 'Lectures': [{ name: 'محاضرة B3-1', url: 'files/family/B3/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B3', url: 'files/family/B3/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B3 2024', url: 'files/family/B3/PastExams/exam2024.pdf' }] },
+                'B4': { 'Data': { 'Lectures': [{ name: 'محاضرة B4-1', url: 'files/family/B4/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B4', url: 'files/family/B4/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B4 2024', url: 'files/family/B4/PastExams/exam2024.pdf' }] },
+                'B5': { 'Data': { 'Lectures': [{ name: 'محاضرة B5-1', url: 'files/family/B5/Lectures/lec1.pdf' }], 'Prelabs': [] }, 'From Doctor': [{ name: 'ملاحظات الدكتور - B5', url: 'files/family/B5/FromDoctor/notes.pdf' }], 'Past Exams': [{ name: 'امتحان B5 2024', url: 'files/family/B5/PastExams/exam2024.pdf' }] },
             }
         };
 
         Object.keys(subjectFiles).forEach(sub => {
             Object.keys(subjectFiles[sub]).forEach(block => {
                 const groups=subjectFiles[sub][block];
-                if(groups.Data)for(const category of ['Lectures','Prelabs','Records'])groups.Data[category]=[];
+                if(groups.Data)for(const category of ['Lectures','Prelabs'])groups.Data[category]=[];
                 for(const category of ['From Doctor','Past Exams','Question Bank'])if(Array.isArray(groups[category]))groups[category]=[];
                 if (!subjectFiles[sub][block]['Question Bank']) {
                     subjectFiles[sub][block]['Question Bank'] = [];
@@ -2400,7 +2388,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             if (!data) return [];
             const out = [];
             const d = data['Data'] || {};
-            ['Lectures', 'Prelabs', 'Records'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
+            ['Lectures', 'Prelabs'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
             (data['From Doctor'] || []).forEach(f => out.push(f));
             (data['Past Exams'] || []).forEach(f => out.push(f));
             (data['Question Bank'] || []).forEach(f => out.push(f));
@@ -2413,7 +2401,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const base = {
                 lectures: (d['Lectures'] || []).length,
                 prelabs: (d['Prelabs'] || []).length,
-                records: (d['Records'] || []).length,
                 pastExams: (data && data['Past Exams'] || []).length,
                 doctor: (data && data['From Doctor'] || []).length,
                 questionBank: (data && data['Question Bank'] || []).length,
@@ -2477,12 +2464,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     badge.innerHTML = `<i class="fa-solid ${info.icon}"></i> ${info.text}`;
                 }
                 const vals = card.querySelectorAll('.bd-stat-value');
-                if (vals.length >= 5) {
+                if (vals.length >= 4) {
                     vals[0].innerText = st.lectures;
                     vals[1].innerText = st.prelabs;
-                    vals[2].innerText = st.records;
-                    vals[3].innerText = st.pastExams;
-                    vals[4].innerText = st.doctor;
+                    vals[2].innerText = st.pastExams;
+                    vals[3].innerText = st.doctor;
                 }
             });
         }
@@ -2752,9 +2738,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         function resumeLastOpened() {
             const last = getLastOpened();
             if (!last) return;
-            if (last.fileType === 'telegram' || isTelegramRecordUrl(last.url)) {
-                openTelegramRecord(last.url,last.name,last.subject,last.block,last.type,last.subType);
-            } else if (last.fileType === 'audio') {
+            if (last.fileType === 'audio') {
                 openAudioPlayer(last.url, last.name, last.subject, last.block, last.type, last.subType);
             } else {
                 openPDFViewer(last.url, last.name, last.subject, last.block, last.type, last.subType);
@@ -2762,7 +2746,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         }
 
         function getSavedResources() {
-            try { const r = localStorage.getItem('nova_saved_resources'); return (r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); } catch (e) { return []; }
+            try { const r = localStorage.getItem('nova_saved_resources'); return (r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '') && item.subType !== 'Records' && item.type !== 'Records' && item.fileType !== 'telegram'); } catch (e) { return []; }
         }
         function saveResourcesList(arr) { localStorage.setItem('nova_saved_resources', JSON.stringify(arr)); }
         function isSaved(url) { return getSavedResources().some(r => r.url === url); }
@@ -2771,7 +2755,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const list = getSavedResources();
             const idx = list.findIndex(r => r.url === url);
             if (idx >= 0) list.splice(idx, 1);
-            else list.unshift({ url, name, subject, block, type, subType: subType || '', fileType: isTelegramRecordUrl(url) ? 'telegram' : isAudioUrl(url) ? 'audio' : 'pdf', savedAt: Date.now() });
+            else list.unshift({ url, name, subject, block, type, subType: subType || '', fileType: isAudioUrl(url) ? 'audio' : 'pdf', savedAt: Date.now() });
             saveResourcesList(list);
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             renderSavedSection();
@@ -2800,27 +2784,24 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const grid = document.createElement('div');
             grid.className = 'saved-grid';
             list.forEach(item => {
-                const isTelegram = item.fileType === 'telegram' || isTelegramRecordUrl(item.url);
-                const isAudio = !isTelegram && item.fileType === 'audio';
-                const icon = isTelegram ? 'fa-telegram' : isAudio ? 'fa-headphones' : 'fa-file-pdf';
+                const isAudio = item.fileType === 'audio';
+                const icon = isAudio ? 'fa-headphones' : 'fa-file-pdf';
                 const div = document.createElement('div');
                 div.className = 'saved-item';
                 div.innerHTML = `
                     <div class="saved-item-head">
-                        <div class="saved-item-icon"><i class="${isTelegram ? 'fa-brands' : 'fa-solid'} ${icon}"></i></div>
+                        <div class="saved-item-icon"><i class="fa-solid ${icon}"></i></div>
                         <div class="saved-item-info">
                             <div class="saved-item-title">${item.name}</div>
                             <div class="saved-item-meta">${[item.subject, item.block, item.type, item.subType].filter(Boolean).join(' · ')}</div>
                         </div>
                     </div>
                     <div class="saved-item-actions">
-                        ${isTelegram
-                            ? `<button onclick="openTelegramRecord(decodeURIComponent('${enc(item.url)}'),decodeURIComponent('${enc(item.name)}'),decodeURIComponent('${enc(item.subject||'')}'),decodeURIComponent('${enc(item.block||'')}'),decodeURIComponent('${enc(item.type||'')}'),decodeURIComponent('${enc(item.subType||'')}'))"><i class="fa-brands fa-telegram"></i> عرض التسجيل</button>`
-                            : isAudio
+                        ${isAudio
                             ? `<button onclick="openAudioPlayerFromSaved('${enc(item.url)}','${enc(item.name)}','${enc(item.subject||'')}','${enc(item.block||'')}','${enc(item.type||'')}','${enc(item.subType||'')}')"><i class="fa-solid fa-play"></i> تشغيل</button>`
                             : `<button onclick="openPDFViewerFromSaved('${enc(item.url)}','${enc(item.name)}','${enc(item.subject||'')}','${enc(item.block||'')}','${enc(item.type||'')}','${enc(item.subType||'')}')"><i class="fa-solid fa-book-open"></i> فتح</button>`
                         }
-                        ${isTelegram ? '' : `<a href="${item.url}" download="${item.name}"><i class="fa-solid fa-download"></i> تنزيل</a>`}
+                        <a href="${item.url}" download="${item.name}"><i class="fa-solid fa-download"></i> تنزيل</a>
                         <button class="remove-btn" onclick="removeSaved(decodeURIComponent('${enc(item.url)}'))"><i class="fa-solid fa-trash"></i> حذف</button>
                     </div>
                 `;
@@ -3395,7 +3376,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="bd-stats-row">
                         <div class="bd-stat"><i class="fa-solid fa-chalkboard-user"></i><span class="bd-stat-value">${stats.lectures}</span><span class="bd-stat-label">Lectures</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-flask"></i><span class="bd-stat-value">${stats.prelabs}</span><span class="bd-stat-label">Prelabs</span></div>
-                        <div class="bd-stat"><i class="fa-solid fa-microphone"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
                     </div>
@@ -3426,15 +3406,13 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 itemsHTML = `<div class="no-files-msg">لا توجد ملفات</div>`;
             } else {
                 files.forEach((file) => {
-                    const isTelegram = file.__novaTelegram===true || isTelegramRecordUrl(file.url);
-                    const isAudio = !isTelegram && isAudioUrl(file.url);
-                    const fileIcon = isTelegram ? 'fa-telegram' : isAudio ? 'fa-music' : 'fa-file-pdf';
-                    const fileIconStyle = isTelegram ? 'fa-brands' : 'fa-solid';
+                    const isAudio = isAudioUrl(file.url);
+                    const fileIcon = isAudio ? 'fa-music' : 'fa-file-pdf';
                     const saved = isSaved(file.url);
                     const st = getFileStatus(file.url);
                     itemsHTML += `
                         <div class="file-item">
-                            <span class="file-name"><i class="${fileIconStyle} ${fileIcon}"></i> ${file.name}</span>
+                            <span class="file-name"><i class="fa-solid ${fileIcon}"></i> ${file.name}</span>
                             <span class="file-actions">
                                 <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
                                     <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
@@ -3445,13 +3423,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                                 <button class="save-btn ${saved ? 'saved' : ''}" onclick="toggleSave(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event)" title="${saved ? 'إزالة من المحفوظات' : 'حفظ'}">
                                     <i class="fa-${saved ? 'solid' : 'regular'} fa-star"></i>
                                 </button>
-                                ${isTelegram
-                                    ? `<a href="#" onclick="openTelegramRecord(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="عرض التسجيل"><i class="fa-brands fa-telegram"></i> عرض التسجيل</a>`
-                                    : isAudio
+                                ${isAudio
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في NOVA"><i class="fa-solid fa-book-open"></i> فتح</a>`
                                 }
-                                ${isTelegram?'':`<a href="${file.url}" download="${file.name}" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</a>`}
+                                <a href="${file.url}" download="${file.name}" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</a>
                             </span>
                         </div>`;
                 });
@@ -3473,7 +3449,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -3508,7 +3483,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -4402,7 +4376,7 @@ function n2Day(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).p
 function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(day)){days.push(day);n2Set('days',days)}}
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
-function n2Open(f){n2CloseSearch();if(isTelegramRecordUrl(f.url))openTelegramRecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
+function n2Open(f){n2CloseSearch();if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
 function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].map((b,i)=>{let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${pct}% complete · Browse resources →</span></button>`}).join('')}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
@@ -4487,13 +4461,12 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if (filesError) throw filesError;
                 if (blocksError) throw blocksError;
 
-                window.novaRecordAudioUrls.clear();
                 const allowedBlocks = new Set((visibleBlocks || []).map(b => b.block_code));
 
                 // Clear old injected rows so refreshing never duplicates them.
                 Object.values(subjectFiles).forEach(subject => {
                     Object.values(subject || {}).forEach(block => {
-                        ['Lectures', 'Prelabs', 'Records'].forEach(category => {
+                        ['Lectures', 'Prelabs'].forEach(category => {
                             const list = block?.Data?.[category];
                             if (Array.isArray(list)) block.Data[category] = list.filter(f => !f.__novaAdminFile);
                         });
@@ -4506,15 +4479,12 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
-                    if (!['Lectures', 'Prelabs', 'Records', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
+                    if (!['Lectures', 'Prelabs', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
                     const subjectName = String(row.subject_name || '').trim();
                     if (!subjectName || !row.storage_path) continue;
 
                     let fileUrl = '';
-                    if (row.category === 'Records' && row.storage_path.startsWith('url:')) {
-                        fileUrl = row.storage_path.slice(4);
-                        if (!isTelegramRecordUrl(fileUrl)) window.novaRecordAudioUrls.add(fileUrl);
-                    } else if (row.storage_path.startsWith('r2:')) {
+                    if (row.storage_path.startsWith('r2:')) {
                         const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', {
                             body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) }
                         });
@@ -4537,7 +4507,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
                     if (!subjectFiles[subjectName][row.block_code]) {
                         subjectFiles[subjectName][row.block_code] = {
-                            'Data': { 'Lectures': [], 'Prelabs': [], 'Records': [] },
+                            'Data': { 'Lectures': [], 'Prelabs': [] },
                             'From Doctor': [],
                             'Past Exams': []
                         };
@@ -4548,10 +4518,9 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         url: fileUrl,
                         __novaAdminFile: true,
                         __novaAdminFileId: row.id,
-                        __novaTelegram: row.category === 'Records' && isTelegramRecordUrl(fileUrl),
                     };
-                    if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
-                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
+                    if (['Lectures', 'Prelabs'].includes(row.category)) {
+                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [] };
                         if (!Array.isArray(blockData.Data[row.category])) blockData.Data[row.category] = [];
                         blockData.Data[row.category].push(file);
                     } else if (row.category === 'From Doctor' || row.category === 'Past Exams') {
