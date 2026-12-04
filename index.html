@@ -2234,7 +2234,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </style>
 
     <script>
-        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)$/i.test(url); }
+        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(String(url || '')); }
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -4728,7 +4728,4 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  }
  document.getElementById('nwBlock').addEventListener('change',()=>fillWeeks(document.getElementById('nwBlock').value));
 })();
-</script>
-
-</body>
-</html>
+</sc
