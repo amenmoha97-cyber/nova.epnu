@@ -946,6 +946,13 @@
         .saved-empty { text-align: center; padding: 4rem 1rem; color: var(--beige-light); }
         .saved-empty i { font-size: 4rem; color: var(--gold-primary); opacity: 0.4; margin-bottom: 1rem; display: block; }
         .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+        .saved-group { margin: 1.2rem 0 1.8rem; animation: savedRise .48s both; animation-delay: var(--saved-delay,0ms); }
+        .saved-group-head { display:flex; align-items:center; gap:.7rem; margin:0 0 .8rem; padding:.2rem .5rem .7rem; border-bottom:1px solid var(--border-gold); }
+        .saved-group-head h3 { margin:0; color:var(--gold-primary); font-size:1.02rem; }
+        .saved-group-count { margin-inline-start:auto; color:var(--beige-light); font-size:.78rem; }
+        .saved-item { animation: savedRise .42s both; animation-delay:var(--saved-delay,0ms); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+        .saved-item:hover { transform:translateY(-4px); border-color:var(--gold-primary); box-shadow:0 12px 28px rgba(0,0,0,.22); }
+        @keyframes savedRise { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
         .saved-item { background: var(--beige-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; transition: 0.3s; }
         [data-theme="light"] .saved-item { background: #FFFCF7; }
         .saved-item:hover { border-color: var(--gold-primary); transform: translateY(-3px); box-shadow: 0 10px 24px rgba(212,175,55,0.15); }
@@ -1682,7 +1689,7 @@
 body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px clamp(18px,4vw,56px);background:var(--card-black);box-shadow:none} header::after,footer::after{display:none!important}.brand-title{font-size:1.35rem;letter-spacing:5px}.site-logo{width:40px;height:40px;box-shadow:none}.container{max-width:1360px;margin:26px auto;padding:0 clamp(16px,4vw,44px)}
 .nav-tabs{gap:5px;padding:6px;border:1px solid var(--border-gold);border-radius:16px;background:var(--card-black);margin-bottom:28px;flex-wrap:nowrap;overflow:auto}.tab-btn{flex:1;background:transparent;border:0;border-radius:11px;box-shadow:none!important;transform:none!important;padding:12px 15px;font-size:.83rem;color:var(--beige-light)}.tab-btn.active,.tab-btn:hover{background:rgba(217,185,108,.12);color:var(--gold-primary)}
 .n2-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#171a20,#222119);border:1px solid #51452e;border-radius:24px;padding:clamp(25px,5vw,54px);min-height:250px;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#f5f0e6}.n2-hero-copy{position:relative;z-index:1;max-width:650px}.n2-kicker{font:600 11px var(--font-ui);letter-spacing:3px;color:#d9b96c;text-transform:uppercase}.n2-hero h1{font:700 clamp(30px,4.5vw,55px)/1.13 var(--font-ui);letter-spacing:-1.5px;margin:15px 0}.n2-hero p{font:400 14px/1.7 var(--font-ui);color:#b7b3aa}.n2-art{width:34%;max-width:350px;position:absolute;right:3%;opacity:.75;z-index:-1}.n2-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.n2-btn{cursor:pointer;border:1px solid var(--border-gold);color:var(--beige-main);background:var(--beige-card);border-radius:10px;padding:10px 15px;font-weight:700;font-size:.85rem;transition:.2s}.n2-btn:hover{border-color:var(--gold-primary);transform:translateY(-1px)}.n2-primary{background:#d9b96c;color:#17140e;border-color:#d9b96c}.n2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 30px;direction:ltr}.n2-card{background:var(--beige-card);border:1px solid var(--border-gold);border-radius:17px;padding:20px;min-width:0;box-shadow:none}.n2-card i{color:var(--gold-primary)}.n2-card h3{font:700 27px var(--font-ui);margin:16px 0 5px;color:var(--beige-main)}.n2-muted{color:var(--beige-light);font:400 12px/1.65 var(--font-ui)}.n2-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px;direction:ltr}.n2-heading h2{font:700 20px var(--font-ui)}.n2-block{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:12px;color:var(--beige-main);transition:.2s}.n2-block:hover{border-color:var(--gold-primary);transform:translateY(-3px)}.n2-block b{font:600 15px/1.4 var(--font-ui)}.n2-block i{font-size:26px}.n2-track{height:5px;border-radius:6px;background:rgba(150,150,150,.18);overflow:hidden}.n2-track span{display:block;height:100%;background:var(--gold-primary)}.n2-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;direction:ltr}.n2-resume h3{font:600 19px var(--font-ui);margin:5px 0}.n2-work{display:grid;grid-template-columns:1fr 1fr;gap:16px}.n2-work textarea,.n2-work input,.n2-search input,.n2-note textarea{width:100%;background:var(--bg-black);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:12px;outline:none;margin:8px 0;resize:vertical}.n2-list{display:grid;gap:8px;margin-top:12px}.n2-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border-gold);padding:10px 0;overflow-wrap:anywhere}.n2-search{position:fixed;inset:0;z-index:10000;background:#0009;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px;backdrop-filter:blur(6px)}.n2-search.open{display:flex}.n2-search-panel{width:min(680px,100%);max-height:75vh;overflow:auto;background:var(--card-black);border:1px solid var(--border-gold);border-radius:20px;padding:22px}.n2-search-result{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--border-gold);color:var(--beige-main);padding:13px;cursor:pointer}.n2-search-result:hover{background:rgba(217,185,108,.1)}.n2-note{padding:12px;background:var(--card-black);display:none}.n2-note.open{display:block}.n2-note textarea{height:100px}.n2-focus .pdf-viewer-toolbar{opacity:.35}.n2-focus .pdf-viewer-toolbar:hover,.n2-focus .pdf-viewer-toolbar:focus-within{opacity:1}.n2-home-legacy{margin-top:30px}.n2-home-legacy summary{cursor:pointer;color:var(--beige-light);margin:12px 0}.n2-hero,.n2-card{animation:n2appear .35s ease-out both}@keyframes n2appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.n2-tag-chip{cursor:pointer;border:1px solid var(--border-gold);background:transparent;color:var(--beige-light);border-radius:999px;padding:4px 9px;font-size:.75rem;margin:2px}.n2-tag-chip.active{background:rgba(217,185,108,.18);color:var(--gold-primary);border-color:var(--gold-primary)}.n2-file-tags{display:inline-flex;flex-wrap:wrap;gap:2px}.n2-quiz-question{border:1px solid var(--border-gold);border-radius:12px;padding:12px;margin:10px 0}.n2-quiz-question p{line-height:1.7}.n2-quiz-answer{color:var(--gold-primary);font-weight:700;margin-top:8px}.dash-hero,.dash-stat-card,.tasks-card,.continue-card,.activity-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.dash-hero{background:var(--beige-card)!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
+.dash-hero,.dash-stat-card,.tasks-card,.continue-card,.activity-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.dash-hero{background:var(--beige-card)!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
 @media(max-width:850px){.n2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.n2-work{grid-template-columns:1fr}.n2-art{opacity:.28;width:55%}.n2-hero{min-height:230px}.nav-tabs{position:sticky;top:0;z-index:90}.n2-search-key{display:none}}@media(max-width:480px){.n2-card{padding:14px}.n2-resume{align-items:flex-start;flex-direction:column}.n2-hero h1{font-size:31px}.n2-grid{gap:9px}.n2-hero{padding:23px}.user-control{gap:5px}.n2-hero-actions{gap:7px}.n2-btn{padding:8px 11px}.n2-header-search span{display:none}}@media(prefers-reduced-motion:reduce){.n2-hero,.n2-card{animation:none}.n2-btn,.n2-block{transition:none}}
 
 
@@ -1932,12 +1939,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
             <button class="tab-btn" onclick="showSection('saved', this)"><i class="fa-solid fa-star"></i> المحفوظات</button>
             <button class="tab-btn" onclick="showSection('other', this)"><i class="fa-solid fa-toolbox"></i> أخرى</button>
-            <button class="tab-btn" onclick="showSection('workspace', this)"><i class="fa-solid fa-brain"></i> Study</button>
         </div>
 
         <div class="loader" id="globalLoader"></div>
 
-        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">NOVA / Medical learning</div><h1>Excellence starts here.</h1><p id="n2Welcome">Your knowledge. Your progress. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button><button class="n2-btn" onclick="showSection('workspace')">Study workspace</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
+        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">NOVA / Medical learning</div><h1>Excellence starts here.</h1><p id="n2Welcome">Your knowledge. Your progress. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
 <div class="n2-home-carousel" aria-label="NOVA announcements">
             <div class="carousel-container" id="mainCarousel">
                 <div class="carousel-slides" id="carouselSlides">
@@ -1959,8 +1965,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         <div class="contact-btn-wrapper" style="display:flex;justify-content:center;margin:28px 0 8px;">
             <a href="https://wa.me/201098919599" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="تواصل معنا عبر واتساب"><i class="fa-brands fa-whatsapp"></i> تواصل معنا</a>
         </div></div>
-
-        <div class="section-content" id="workspaceSection"><div class="n2-heading"><h2>Study workspace</h2><button class="n2-btn" onclick="n2ExportNotesPDF()">تصدير ملخصاتي PDF</button></div><div class="n2-work"><section class="n2-card"><h2>Smart revision</h2><p class="n2-muted">المراجعات المستحقة للملفات التي درستها.</p><div id="n2Reviews" class="n2-list"></div></section><section class="n2-card"><h2>وسوم المحتوى</h2><p class="n2-muted">اجمع الملفات المهمة والصعبة والتي تحتاج مراجعة في مكان واحد.</p><div id="n2Tagged" class="n2-list"></div></section><section class="n2-card"><h2>مولّد أسئلة تدريبية</h2><p class="n2-muted">يستخرج النص من ملف PDF على جهازك ويكوّن أسئلة إكمال قصيرة.</p><select id="n2QuizFile" class="n2-btn" style="width:100%;margin:10px 0"><option value="">اختر ملف PDF</option></select><button class="n2-btn n2-primary" onclick="n2BuildQuiz()">إنشاء تدريب من الملف</button><p id="n2QuizStatus" class="n2-muted" role="status"></p><div id="n2QuizQuestions" class="n2-list"></div></section><section class="n2-card"><h2>Flashcards</h2><form onsubmit="n2AddCard(event)"><input id="n2Question" placeholder="Question" required><input id="n2Answer" placeholder="Answer" required><button class="n2-btn n2-primary">Add flashcard</button></form><div id="n2Cards" class="n2-list"></div></section><section class="n2-card"><h2>Personal notes</h2><div id="n2Notes" class="n2-list"></div></section><section class="n2-card"><h2>Study planner</h2><p class="n2-muted">نظّم يومك باستخدام مهامك ومواعيدك الحالية.</p><div class="n2-list"><button class="n2-btn" onclick="showSection('dashboard')">Today’s tasks</button><button class="n2-btn" onclick="showSection('other')">Appointments & focus timer</button><button class="n2-btn" onclick="showSection('saved')">Saved resources</button></div></section></div></div>
         <div class="section-content" id="dashboardSection">
             <div class="dash-hero">
                 <svg class="dash-hero-art" viewBox="0 0 360 360" fill="none" stroke="#D4AF37" stroke-width="1.1" aria-hidden="true">
@@ -2180,6 +2184,13 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         </div>
     </div>
 
+    <div id="telegramRecordModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:760px;width:min(760px,96vw);">
+            <button class="close-btn" onclick="document.getElementById('telegramRecordModal').style.display='none'">إغلاق</button>
+            <h2 id="telegramRecordTitle" style="color:var(--gold-primary);margin:0 0 14px"></h2>
+            <div id="telegramRecordEmbed" style="min-height:120px"></div>
+        </div>
+    </div>
     <div id="pdfViewerModal" class="modal" style="display:none;">
         <div class="modal-content">
             <div class="pdf-viewer-toolbar">
@@ -2230,7 +2241,12 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </style>
 
     <script>
-        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(String(url||'')); }
+        window.novaRecordAudioUrls = window.novaRecordAudioUrls || new Set();
+        function isAudioUrl(url) { const value=String(url||'');return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(value)||window.novaRecordAudioUrls.has(value); }
+        function telegramPostId(url){try{const u=new URL(url),host=u.hostname.toLowerCase();if(!['t.me','www.t.me','telegram.me','www.telegram.me'].includes(host))return'';let p=u.pathname.split('/').filter(Boolean);if(p[0]==='s')p.shift();if(!p.length||p[0]==='c'||p[0]==='joinchat')return'';const ids=p.slice(1).filter(x=>/^\d+$/.test(x));return ids.length?p[0]+'/'+ids[ids.length-1]:'';}catch(_){return'';}}
+        function isTelegramPostUrl(url){return !!telegramPostId(url);}
+        function openTelegramRecord(url,title,subject,block,type,subType){const post=telegramPostId(url);if(!post){window.open(url,'_blank','noopener,noreferrer');return;}document.getElementById('telegramRecordTitle').textContent=title||'تسجيل تيليجرام';const host=document.getElementById('telegramRecordEmbed');host.replaceChildren();const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';script.setAttribute('data-telegram-post',post);script.setAttribute('data-width','100%');host.appendChild(script);document.getElementById('telegramRecordModal').style.display='flex';setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
+        function openNOVARecord(url,title,subject,block,type,subType){if(isTelegramPostUrl(url)){openTelegramRecord(url,title,subject,block,type,subType);return;}if(isAudioUrl(url)){openAudioPlayer(url,title,subject,block,type,subType);return;}window.open(url,'_blank','noopener,noreferrer');setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -2307,7 +2323,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         Object.keys(subjectFiles).forEach(sub => {
             Object.keys(subjectFiles[sub]).forEach(block => {
                 const groups=subjectFiles[sub][block];
-                if(groups.Data)for(const category of ['Lectures','Prelabs'])groups.Data[category]=[];
+                if(groups.Data)for(const category of ['Lectures','Prelabs','Records'])groups.Data[category]=[];
                 for(const category of ['From Doctor','Past Exams','Question Bank'])if(Array.isArray(groups[category]))groups[category]=[];
                 if (!subjectFiles[sub][block]['Question Bank']) {
                     subjectFiles[sub][block]['Question Bank'] = [];
@@ -2388,7 +2404,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             if (!data) return [];
             const out = [];
             const d = data['Data'] || {};
-            ['Lectures', 'Prelabs'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
+            ['Lectures', 'Prelabs', 'Records'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
             (data['From Doctor'] || []).forEach(f => out.push(f));
             (data['Past Exams'] || []).forEach(f => out.push(f));
             (data['Question Bank'] || []).forEach(f => out.push(f));
@@ -2401,6 +2417,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const base = {
                 lectures: (d['Lectures'] || []).length,
                 prelabs: (d['Prelabs'] || []).length,
+                records: (d['Records'] || []).length,
                 pastExams: (data && data['Past Exams'] || []).length,
                 doctor: (data && data['From Doctor'] || []).length,
                 questionBank: (data && data['Question Bank'] || []).length,
@@ -2464,11 +2481,12 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     badge.innerHTML = `<i class="fa-solid ${info.icon}"></i> ${info.text}`;
                 }
                 const vals = card.querySelectorAll('.bd-stat-value');
-                if (vals.length >= 4) {
+                if (vals.length >= 5) {
                     vals[0].innerText = st.lectures;
                     vals[1].innerText = st.prelabs;
-                    vals[2].innerText = st.pastExams;
-                    vals[3].innerText = st.doctor;
+                    vals[2].innerText = st.records;
+                    vals[3].innerText = st.pastExams;
+                    vals[4].innerText = st.doctor;
                 }
             });
         }
@@ -2738,7 +2756,9 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         function resumeLastOpened() {
             const last = getLastOpened();
             if (!last) return;
-            if (last.fileType === 'audio') {
+            if (last.fileType === 'record') {
+                openNOVARecord(last.url,last.name,last.subject,last.block,last.type,last.subType);
+            } else if (last.fileType === 'audio') {
                 openAudioPlayer(last.url, last.name, last.subject, last.block, last.type, last.subType);
             } else {
                 openPDFViewer(last.url, last.name, last.subject, last.block, last.type, last.subType);
@@ -2746,16 +2766,16 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         }
 
         function getSavedResources() {
-            try { const r = localStorage.getItem('nova_saved_resources'); return (r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '') && item.subType !== 'Records' && item.type !== 'Records' && item.fileType !== 'telegram'); } catch (e) { return []; }
+            try { const r = localStorage.getItem('nova_saved_resources'); return (r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); } catch (e) { return []; }
         }
         function saveResourcesList(arr) { localStorage.setItem('nova_saved_resources', JSON.stringify(arr)); }
         function isSaved(url) { return getSavedResources().some(r => r.url === url); }
-        function toggleSave(url, name, subject, block, type, subType, event) {
+        function toggleSave(url, name, subject, block, type, subType, event, areaType) {
             if (event) { event.stopPropagation(); event.preventDefault(); }
             const list = getSavedResources();
             const idx = list.findIndex(r => r.url === url);
             if (idx >= 0) list.splice(idx, 1);
-            else list.unshift({ url, name, subject, block, type, subType: subType || '', fileType: isAudioUrl(url) ? 'audio' : 'pdf', savedAt: Date.now() });
+            else list.unshift({ url, name, subject, block, type, subType: subType || '', areaType: areaType || '', fileType: subType === 'Records' ? 'record' : isAudioUrl(url) ? 'audio' : 'pdf', savedAt: Date.now() });
             saveResourcesList(list);
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             renderSavedSection();
@@ -2767,49 +2787,46 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             renderSavedSection();
         }
         function renderSavedSection() {
-            const wrap = document.getElementById('savedContent');
-            const countEl = document.getElementById('savedCount');
-            if (!wrap) return;
-            const list = getSavedResources();
-            if (countEl) countEl.innerText = list.length + ' ملف';
-            if (list.length === 0) {
-                wrap.innerHTML = `<div class="saved-empty">
-                    <i class="fa-regular fa-star"></i>
-                    <h3 style="color:var(--beige-main);margin-bottom:0.5rem;font-weight:700;">لا توجد موارد محفوظة</h3>
-                    <p style="font-size:0.9rem;">اضغط على ⭐ بجانب أي ملف لحفظه هنا.</p>
-                </div>`;
-                return;
+            const wrap=document.getElementById('savedContent'),countEl=document.getElementById('savedCount');
+            if(!wrap)return;
+            const list=getSavedResources();
+            if(countEl)countEl.innerText=list.length+' ملف';
+            wrap.replaceChildren();
+            if(!list.length){
+                const empty=document.createElement('div');empty.className='saved-empty';
+                empty.innerHTML='<i class="fa-regular fa-star"></i><h3 style="color:var(--beige-main);margin-bottom:.5rem;font-weight:700">لا توجد موارد محفوظة</h3><p style="font-size:.9rem">احفظ أي ملف من صفحة المادة وسيظهر هنا مرتبًا حسب القسم.</p>';
+                wrap.append(empty);return;
             }
-            wrap.innerHTML = '';
-            const grid = document.createElement('div');
-            grid.className = 'saved-grid';
-            list.forEach(item => {
-                const isAudio = item.fileType === 'audio';
-                const icon = isAudio ? 'fa-headphones' : 'fa-file-pdf';
-                const div = document.createElement('div');
-                div.className = 'saved-item';
-                div.innerHTML = `
-                    <div class="saved-item-head">
-                        <div class="saved-item-icon"><i class="fa-solid ${icon}"></i></div>
-                        <div class="saved-item-info">
-                            <div class="saved-item-title">${item.name}</div>
-                            <div class="saved-item-meta">${[item.subject, item.block, item.type, item.subType].filter(Boolean).join(' · ')}</div>
-                        </div>
-                    </div>
-                    <div class="saved-item-actions">
-                        ${isAudio
-                            ? `<button onclick="openAudioPlayerFromSaved('${enc(item.url)}','${enc(item.name)}','${enc(item.subject||'')}','${enc(item.block||'')}','${enc(item.type||'')}','${enc(item.subType||'')}')"><i class="fa-solid fa-play"></i> تشغيل</button>`
-                            : `<button onclick="openPDFViewerFromSaved('${enc(item.url)}','${enc(item.name)}','${enc(item.subject||'')}','${enc(item.block||'')}','${enc(item.type||'')}','${enc(item.subType||'')}')"><i class="fa-solid fa-book-open"></i> فتح</button>`
-                        }
-                        <a href="${item.url}" download="${item.name}"><i class="fa-solid fa-download"></i> تنزيل</a>
-                        <button class="remove-btn" onclick="removeSaved(decodeURIComponent('${enc(item.url)}'))"><i class="fa-solid fa-trash"></i> حذف</button>
-                    </div>
-                `;
-                grid.appendChild(div);
-            });
-            wrap.appendChild(grid);
-        }
-        function openAudioPlayerFromSaved(u, n, s, b, t, st) { openAudioPlayer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
+            const groups=new Map();
+            for(const item of list){
+                const key=item.areaType==='portfolio'?`البورتفوليو · ${item.block||item.subject||''}`:item.areaType==='extra_added'?'مواد مضافة للمجموع':item.areaType==='extra_unadded'?'مواد لا تضاف للمجموع':item.block?`المواد الأساسية · ${item.block}`:item.subject||'موارد أخرى';
+                if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
+            }
+            let groupIndex=0;
+            for(const [title,items] of groups){
+                const section=document.createElement('section');section.className='saved-group';section.style.setProperty('--saved-delay',`${groupIndex++*70}ms`);
+                const head=document.createElement('div');head.className='saved-group-head';
+                const heading=document.createElement('h3');heading.textContent=title;
+                const total=document.createElement('span');total.className='saved-group-count';total.textContent=`${items.length} ${items.length===1?'ملف':'ملفات'}`;
+                head.append(heading,total);section.append(head);
+                const grid=document.createElement('div');grid.className='saved-grid';
+                items.forEach((item,index)=>{
+                    const isRecord=item.fileType==='record'||item.subType==='Records';
+                    const isTelegram=isRecord&&isTelegramPostUrl(item.url);
+                    const isAudio=!isRecord&&item.fileType==='audio';
+                    const card=document.createElement('article');card.className='saved-item';card.style.setProperty('--saved-delay',`${index*35}ms`);
+                    const top=document.createElement('div');top.className='saved-item-head';
+                    const icon=document.createElement('div');icon.className='saved-item-icon';const glyph=document.createElement('i');glyph.className=isTelegram?'fa-brands fa-telegram':`fa-solid ${isAudio||isRecord?'fa-headphones':'fa-file-pdf'}`;icon.append(glyph);
+                    const info=document.createElement('div');info.className='saved-item-info';const name=document.createElement('div');name.className='saved-item-title';name.textContent=item.name||'مورد محفوظ';const meta=document.createElement('div');meta.className='saved-item-meta';meta.textContent=[item.subject,item.block,item.subType||item.type].filter(Boolean).join(' · ');info.append(name,meta);top.append(icon,info);
+                    const actions=document.createElement('div');actions.className='saved-item-actions';
+                    const open=document.createElement('button');open.type='button';open.textContent=isRecord?'فتح التسجيل':isAudio?'تشغيل':'فتح الملف';open.onclick=()=>isRecord?openNOVARecord(item.url,item.name,item.subject,item.block,item.type,item.subType):isAudio?openAudioPlayer(item.url,item.name,item.subject,item.block,item.type,item.subType):openPDFViewer(item.url,item.name,item.subject,item.block,item.type,item.subType);actions.append(open);
+                    if(!isTelegram&&(isAudio||!isRecord)){const download=document.createElement('a');download.href=item.url;download.download=item.name||'';download.innerHTML='<i class="fa-solid fa-download"></i> تنزيل';actions.append(download);}
+                    const remove=document.createElement('button');remove.className='remove-btn';remove.textContent='إزالة';remove.onclick=()=>removeSaved(item.url);actions.append(remove);
+                    card.append(top,actions);grid.append(card);
+                });
+                section.append(grid);wrap.append(section);
+            }
+        }        function openAudioPlayerFromSaved(u, n, s, b, t, st) { openAudioPlayer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
         function openPDFViewerFromSaved(u, n, s, b, t, st) { openPDFViewer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
 
         let audioEl = null;
@@ -3249,9 +3266,18 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         }
         function openExtraContent(title) {
             const modal = document.getElementById('extraModal');
-            document.getElementById('extraTitle').innerText = title;
-            document.getElementById('extraContentContainer').innerHTML = `<div class="block-card"><h4>📄 محتوى المادة</h4><p>هنا سيتم عرض الملفات والموارد الخاصة بهذه المادة.</p></div>`;
+            document.getElementById('extraTitle').textContent = title;
+            const areaType = ['Elective 2','Elective 3'].includes(title) ? 'extra_unadded' : 'extra_added';
+            const files = (window.novaSiteAssets || []).filter(f => f.area_type === areaType && f.item_name === title);
+            const labels = {Lectures:'محاضرات',Prelabs:'ملفات المعمل',Assignments:'تكليفات',Handouts:'مذكرات',Other:'ملفات أخرى'};
+            const container = document.getElementById('extraContentContainer');
+            if (!files.length) container.innerHTML = `<div class="block-card"><h4>📄 محتوى ${escapeHtml(title)}</h4><p>لا توجد ملفات مضافة لهذه المادة حتى الآن.</p></div>`;
+            else container.innerHTML = `<div class="saved-grid">${files.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button><a href="${f.url}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>`;
             modal.style.display = 'flex';
+        }
+        function openSiteAsset(url, title, subject, block, category, areaType) {
+            if (isAudioUrl(url)) openAudioPlayer(url, title, subject, block || areaType, category, '');
+            else openPDFViewer(url, title, subject, block || areaType, category, '');
         }
 
         function renderCoreSubjects(filter = '') {
@@ -3376,6 +3402,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="bd-stats-row">
                         <div class="bd-stat"><i class="fa-solid fa-chalkboard-user"></i><span class="bd-stat-value">${stats.lectures}</span><span class="bd-stat-label">Lectures</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-flask"></i><span class="bd-stat-value">${stats.prelabs}</span><span class="bd-stat-label">Prelabs</span></div>
+                        <div class="bd-stat"><i class="fa-solid fa-headphones"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
                     </div>
@@ -3406,15 +3433,16 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 itemsHTML = `<div class="no-files-msg">لا توجد ملفات</div>`;
             } else {
                 files.forEach((file) => {
-                    const isAudio = isAudioUrl(file.url);
-                    const fileIcon = isAudio ? 'fa-music' : 'fa-file-pdf';
+                    const isRecord = file.__novaRecord === true || (type === 'Data' && subType === 'Records');
+                    const isTelegram = isRecord && isTelegramPostUrl(file.url);
+                    const isAudio = isRecord ? isAudioUrl(file.url) : isAudioUrl(file.url);
+                    const fileIcon = isRecord ? (isTelegram ? 'fa-brands fa-telegram' : 'fa-headphones') : isAudio ? 'fa-music' : 'fa-file-pdf';
                     const saved = isSaved(file.url);
                     const st = getFileStatus(file.url);
                     itemsHTML += `
                         <div class="file-item">
-                            <span class="file-name"><i class="fa-solid ${fileIcon}"></i> ${file.name}</span>
+                            <span class="file-name"><i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${file.name}</span>
                             <span class="file-actions">
-                                ${n2TagControls({ subject, block: bBlock, type, subType: subType || '', name: file.name })}
                                 <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
                                     <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
                                 </button>
@@ -3424,11 +3452,13 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                                 <button class="save-btn ${saved ? 'saved' : ''}" onclick="toggleSave(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event)" title="${saved ? 'إزالة من المحفوظات' : 'حفظ'}">
                                     <i class="fa-${saved ? 'solid' : 'regular'} fa-star"></i>
                                 </button>
-                                ${isAudio
+                                ${isRecord
+                                    ? `<a href="#" onclick="openNOVARecord(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), 'Data', 'Records'); return false;" title="فتح التسجيل"><i class="fa-solid fa-play"></i> فتح التسجيل</a>`
+                                    : isAudio
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في NOVA"><i class="fa-solid fa-book-open"></i> فتح</a>`
                                 }
-                                <a href="${file.url}" download="${file.name}" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</a>
+                                ${isTelegram ? '' : `<a href="${file.url}" download="${file.name}" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</a>`}
                             </span>
                         </div>`;
                 });
@@ -3450,6 +3480,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-headphones', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -3484,6 +3515,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-headphones', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -3512,7 +3544,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             setTimeout(() => {
                 document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
                 const sectionMap = {
-                    'workspace': 'workspaceSection', 'dashboard': 'dashboardSection', 'home': 'homeSection', 'core': 'coreSection',
+                    'dashboard': 'dashboardSection', 'home': 'homeSection', 'core': 'coreSection',
                     'extra': 'extraSection', 'portfolio': 'portfolioSection', 'saved': 'savedSection', 'other': 'otherSection'
                 };
                 const targetId = sectionMap[section] || 'homeSection';
@@ -3524,7 +3556,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 }
                 if (section === 'dashboard') renderDashboard();
                 if (section === 'home') n2Home();
-                if (section === 'workspace') n2Workspace();
                 if (section === 'saved') renderSavedSection();
                 if (section === 'other') renderTimer();
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -3545,9 +3576,10 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const unsolvedFiles = data['formative_unsolved'] || [];
             const solvedFiles = data['formative_solved'] || [];
             const incisionFiles = data['incision'] || [];
+            const siteFiles = (window.novaSiteAssets || []).filter(f => f.area_type === 'portfolio' && f.block_code === blockName);
 
             const totalFiles = (emptyFile ? 1 : 0) + (filledFile ? 1 : 0)
-                              + unsolvedFiles.length + solvedFiles.length + incisionFiles.length;
+                              + unsolvedFiles.length + solvedFiles.length + incisionFiles.length + siteFiles.length;
 
             function renderTemplateCard(file, labelText, icon, typeClass) {
                 if (!file) {
@@ -3662,6 +3694,14 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     </div>
                 </div>
             `;
+            if (siteFiles.length) {
+                const grouped = new Map();
+                siteFiles.forEach(f => { if (!grouped.has(f.category)) grouped.set(f.category, []); grouped.get(f.category).push(f); });
+                const labels = {general_empty:'Portfolio فاضي',general_filled:'Portfolio مليان',formative_unsolved:'Formative غير محلول',formative_solved:'Formative محلول',incision:'Incision'};
+                html += `<div class="pf-section"><div class="pf-section-head"><div class="pf-section-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="pf-section-title-wrap"><div class="pf-section-title">ملفات أضيفت من لوحة الإدارة</div><div class="pf-section-sub">ملفات هذا البلوك المنشورة حديثًا</div></div><span class="pf-section-count">${siteFiles.length} ملف</span></div>`;
+                for (const [category, files] of grouped) html += `<div class="pf-split-col" style="margin:12px 0"><div class="pf-split-head solved"><i class="fa-regular fa-folder-open"></i><span>${escapeHtml(labels[category]||category)}</span><span class="pf-split-count">${files.length}</span></div><ul class="pf-file-list">${files.map(f => `<li class="pf-file-item"><span class="pf-file-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></span><span class="pf-file-name" title="${escapeHtml(f.title)}">${escapeHtml(f.title)}</span><span class="pf-file-actions"><a href="#" onclick="openPortfolioFile('${esc(blockName)}',decodeURIComponent('${enc(f.url)}'),event);return false" class="pf-action-btn" title="فتح"><i class="fa-regular fa-eye"></i></a><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="pf-action-btn" title="فتح مباشر"><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="#" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),'Portfolio','${esc(blockName)}','Portfolio',decodeURIComponent('${enc(f.category)}'),event,'portfolio');return false" class="pf-action-btn" title="حفظ"><i class="fa-regular fa-star"></i></a></span></li>`).join('')}</ul></div>`;
+                html += `</div>`;
+            }
             html += `</div>`;
             content.innerHTML = html;
         }
@@ -3681,6 +3721,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             (data['formative_unsolved'] || []).forEach(f => out.push(f));
             (data['formative_solved']   || []).forEach(f => out.push(f));
             (data['incision']           || []).forEach(f => out.push(f));
+            (window.novaSiteAssets || []).filter(f => f.area_type === 'portfolio' && f.block_code === blockName).forEach(f => out.push({name:f.title,url:f.url,category:f.category,areaType:'portfolio'}));
             return out;
         }
         function openPortfolioFile(blockName, url, event) {
@@ -3688,9 +3729,9 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const list = collectPortfolioFiles(blockName);
             const file = list.find(f => f.url === url) || { name: String(url).split('/').pop(), url };
             if (isAudioUrl(url)) {
-                openAudioPlayer(url, file.name, 'Portfolio', blockName, 'Portfolio', '');
+                openAudioPlayer(url, file.name, 'Portfolio', blockName, 'Portfolio', file.category||'');
             } else {
-                openPDFViewerWithList(url, file.name, 'Portfolio', blockName, 'Portfolio', '', list);
+                openPDFViewerWithList(url, file.name, 'Portfolio', blockName, 'Portfolio', file.category||'', list);
             }
         }
 
@@ -4377,24 +4418,14 @@ function n2Day(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).p
 function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(day)){days.push(day);n2Set('days',days)}}
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
-function n2Open(f){n2CloseSearch();if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
+function n2Open(f){n2CloseSearch();if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
 function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].map((b,i)=>{let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${pct}% complete · Browse resources →</span></button>`}).join('')}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
-function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Study workspace','workspace'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
+function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
 function n2NoteToggle(){const p=document.getElementById('n2NotePanel');p.classList.toggle('open');if(pdfCurrentFile)document.getElementById('n2LectureNote').value=n2Get('notes',{})[pdfCurrentFile.url]?.text||''}
 function n2SaveNote(){if(!pdfCurrentFile)return;const notes=n2Get('notes',{});notes[pdfCurrentFile.url]={...pdfCurrentFile,text:document.getElementById('n2LectureNote').value};n2Set('notes',notes);n2MarkDay();if(window.novaToast)window.novaToast('تم حفظ الملاحظات','success',1800)}
-function n2AddCard(e){e.preventDefault();const q=document.getElementById('n2Question'),a=document.getElementById('n2Answer'),cards=n2Get('cards',[]);cards.push({q:q.value.trim(),a:a.value.trim(),due:Date.now(),step:0});n2Set('cards',cards);q.value=a.value='';n2Workspace()}
-function n2Workspace(){const files=n2Files(),status=getFileStatusMap(),reviews=n2Get('reviews',{}),now=Date.now();const r=document.getElementById('n2Reviews');r.replaceChildren();let due=files.filter(f=>status[f.url]?.memorized&&(!reviews[f.url]||reviews[f.url]<=now));for(const f of due){const row=document.createElement('div');row.className='n2-item';const label=document.createElement('span');label.textContent=f.name+' · '+f.subject;const b=document.createElement('button');b.className='n2-btn';b.textContent='فتح';b.onclick=()=>n2Open(f);const done=document.createElement('button');done.className='n2-btn';done.textContent='تمت المراجعة';done.onclick=()=>{reviews[f.url]=Date.now()+3*86400000;n2Set('reviews',reviews);n2MarkDay();n2Workspace()};row.append(label,b,done);r.append(row)}if(!due.length)r.textContent='لا توجد مراجعات مستحقة الآن. علّم الملفات التي ذاكرتها لتظهر هنا.';const c=document.getElementById('n2Cards');c.replaceChildren();const cards=n2Get('cards',[]);cards.forEach((f,i)=>{const row=document.createElement('div');row.className='n2-card';const q=document.createElement('p');q.textContent=f.q;const ans=document.createElement('p');ans.textContent=f.a;ans.hidden=true;const b=document.createElement('button');b.className='n2-btn';b.textContent='Reveal';b.onclick=()=>{ans.hidden=!ans.hidden};const ok=document.createElement('button');ok.className='n2-btn';ok.textContent='Known';ok.onclick=()=>{f.step=(f.step||0)+1;f.due=Date.now()+[1,3,7,14][Math.min(f.step-1,3)]*86400000;n2Set('cards',cards);n2MarkDay();n2Workspace()};const del=document.createElement('button');del.className='n2-btn';del.textContent='Delete';del.onclick=()=>{cards.splice(i,1);n2Set('cards',cards);n2Workspace()};const d=document.createElement('small');d.textContent=f.due<=now?'Due now':new Date(f.due).toLocaleDateString();row.append(q,ans,b,ok,del,d);c.append(row)});if(!cards.length)c.textContent='ابدأ بإنشاء كارت للمراجعة.';const notes=document.getElementById('n2Notes');notes.replaceChildren();for(const f of Object.values(n2Get('notes',{}))){const row=document.createElement('div');row.className='n2-card';const title=document.createElement('strong');title.textContent=f.name;const t=document.createElement('p');t.textContent=f.text;t.style.whiteSpace='pre-wrap';const b=document.createElement('button');b.className='n2-btn';b.textContent='Open lecture';b.onclick=()=>n2Open(f);row.append(title,t,b);notes.append(row)}if(!notes.children.length)notes.textContent='افتح محاضرة واضغط Notes لحفظ ملاحظاتك.'}
-function n2TagKey(f){return [f.subject,f.block,f.type,f.subType||'',f.name].join('|')}
-function n2TagControls(f){const key=n2TagKey(f),safeKey=enc(key).replace(/'/g,'%27'),tags=n2Get('tags',{}),active=tags[key]||[];return `<span class="n2-file-tags">${[['important','مهم'],['hard','صعب'],['review','يحتاج مراجعة']].map(([id,label])=>`<button type="button" class="n2-tag-chip ${active.includes(id)?'active':''}" onclick="n2ToggleTag(decodeURIComponent('${safeKey}'),'${id}',event)">${label}</button>`).join('')}</span>`}
-function n2ToggleTag(key,tag,event){if(event){event.preventDefault();event.stopPropagation()}const tags=n2Get('tags',{}),set=new Set(tags[key]||[]);set.has(tag)?set.delete(tag):set.add(tag);if(set.size)tags[key]=[...set];else delete tags[key];n2Set('tags',tags);if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();n2Workspace()}
-function n2RenderTagged(){const wrap=document.getElementById('n2Tagged');if(!wrap)return;wrap.replaceChildren();const tags=n2Get('tags',{}),labels={important:'مهم',hard:'صعب',review:'يحتاج مراجعة'};let count=0;for(const f of n2Files()){const key=n2TagKey(f),selected=tags[key]||[];if(!selected.length)continue;count++;const row=document.createElement('div');row.className='n2-item';const info=document.createElement('span');info.textContent=`${f.name} · ${f.subject} · ${f.block} — ${selected.map(t=>labels[t]).filter(Boolean).join('، ')}`;const open=document.createElement('button');open.type='button';open.className='n2-btn';open.textContent='فتح';open.onclick=()=>n2Open(f);row.append(info,open);wrap.append(row)}if(!count)wrap.textContent='اضغط على وسوم الملف من صفحة المادة لإضافته هنا.'}
-function n2RefreshQuizFiles(){const select=document.getElementById('n2QuizFile');if(!select)return;const prior=select.value;window.n2QuizFiles=n2Files().filter(f=>/\.pdf(?:$|[?#])/i.test(f.url)||/\.pdf$/i.test(f.name));select.replaceChildren(new Option(window.n2QuizFiles.length?'اختر ملف PDF':'لا توجد ملفات PDF متاحة',''));window.n2QuizFiles.forEach((f,i)=>select.add(new Option(`${f.name} — ${f.subject} / ${f.block}`,String(i))));if(prior<select.options.length)select.value=prior}
-let n2PdfJsPromise=null;
-async function n2BuildQuiz(){const status=document.getElementById('n2QuizStatus'),out=document.getElementById('n2QuizQuestions'),file=window.n2QuizFiles?.[Number(document.getElementById('n2QuizFile').value)];out.replaceChildren();if(!file){status.textContent='اختار ملف PDF الأول.';return}status.textContent='جاري قراءة الملف وإنشاء الأسئلة…';try{if(!n2PdfJsPromise)n2PdfJsPromise=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs';return lib});const pdfjs=await n2PdfJsPromise,response=await fetch(file.url);if(!response.ok)throw new Error('تعذر فتح الملف');const data=new Uint8Array(await response.arrayBuffer()),doc=await pdfjs.getDocument({data}).promise,textParts=[];for(let pageNo=1;pageNo<=Math.min(doc.numPages,60);pageNo++){const page=await doc.getPage(pageNo),content=await page.getTextContent();textParts.push(content.items.map(item=>item.str||'').join(' '))}const text=textParts.join(' ').replace(/\s+/g,' ').trim(),sentences=(text.match(/[^.!?؟]+[.!?؟]?/gu)||[]).map(s=>s.trim()).filter(s=>s.length>55);const stop=new Set(['about','after','again','also','because','being','between','could','during','from','have','into','more','most','other','should','their','there','these','those','through','under','which','while','with','without','ويكون','يمكن','هناك','ذلك','التي','الذي','منها','عليها','إليها','وكانت','يكون','تكون','هذا','هذه','على','الى','إلى','عن','بعد','قبل']);const questions=[],seen=new Set();for(const sentence of sentences){const candidates=(sentence.match(/[\p{L}\p{N}-]{5,}/gu)||[]).filter(w=>!stop.has(w.toLowerCase()));if(!candidates.length)continue;const answer=candidates.sort((a,b)=>b.length-a.length)[0];if(seen.has(answer.toLowerCase()))continue;seen.add(answer.toLowerCase());const at=sentence.indexOf(answer);questions.push({prompt:sentence.slice(0,at)+'__________'+sentence.slice(at+answer.length),answer});if(questions.length>=12)break}if(!questions.length){status.textContent='لم أجد نصًا واضحًا داخل هذا الملف. قد يكون PDF ممسوحًا كصور ويحتاج OCR.';return}status.textContent=`جهزت ${questions.length} سؤال إكمال من النص المستخرج في هذا المتصفح.`;questions.forEach((q,i)=>{const card=document.createElement('article');card.className='n2-quiz-question';const prompt=document.createElement('p');prompt.textContent=`${i+1}. ${q.prompt}`;const reveal=document.createElement('button');reveal.type='button';reveal.className='n2-btn';reveal.textContent='إظهار الإجابة';const answer=document.createElement('div');answer.className='n2-quiz-answer';answer.textContent=q.answer;answer.hidden=true;reveal.onclick=()=>{answer.hidden=!answer.hidden;reveal.textContent=answer.hidden?'إظهار الإجابة':'إخفاء الإجابة'};card.append(prompt,reveal,answer);out.append(card)})}catch(error){console.error('NOVA PDF question generation failed:',error);status.textContent='تعذر قراءة الملف. تأكد أن رابطه يسمح بالتحميل من الموقع وأنه PDF نصي؛ لو استمر الخطأ ابعت اسم الملف.'}}
-function n2ExportNotesPDF(){const notes=Object.values(n2Get('notes',{})).filter(n=>String(n.text||'').trim());if(!notes.length){if(window.novaToast)window.novaToast('لا توجد ملخصات محفوظة للتصدير','info',2200);else alert('لا توجد ملخصات محفوظة للتصدير.');return}const w=window.open('','_blank');if(!w){alert('اسمح بفتح النافذة عشان تحفظ الملخص PDF.');return}const cards=notes.map(n=>`<article><h2>${escapeHtml(n.name||'ملخص')}</h2><p class="meta">${escapeHtml([n.subject,n.block,n.type,n.subType].filter(Boolean).join(' · '))}</p><div>${escapeHtml(n.text).replace(/\n/g,'<br>')}</div></article>`).join('');w.document.open();w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملخصاتي — NOVA</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:32px auto;padding:0 20px;color:#202020;line-height:1.8}h1{color:#98742a}article{border-bottom:1px solid #ddd;padding:18px 0;page-break-inside:avoid}h2{margin:0}.meta{color:#666;font-size:13px}.no-print{position:sticky;top:0;background:#fff;padding:12px 0}@media print{.no-print{display:none}body{margin:0 auto}}</style></head><body><div class="no-print"><button onclick="window.print()">طباعة / حفظ كـ PDF</button></div><h1>NOVA — ملخصاتي</h1>${cards}</body></html>`);w.document.close();w.focus()}
-const n2OriginalWorkspace=n2Workspace;n2Workspace=function(){n2OriginalWorkspace();n2RenderTagged();n2RefreshQuizFiles()};const n2OriginalLast=setLastOpened;setLastOpened=function(f){n2MarkDay();n2OriginalLast(f);const p=document.getElementById('n2NotePanel');if(p){p.classList.remove('open');document.getElementById('n2LectureNote').value=''}n2Home()};
+const n2OriginalLast=setLastOpened;setLastOpened=function(f){n2MarkDay();n2OriginalLast(f);const p=document.getElementById('n2NotePanel');if(p){p.classList.remove('open');document.getElementById('n2LectureNote').value=''}n2Home()};
 const n2OriginalStatus=toggleFileStatus;toggleFileStatus=function(...a){n2OriginalStatus(...a);n2MarkDay();n2Home()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();n2Search()}if(e.key==='Escape')n2CloseSearch()});
 
@@ -4453,8 +4484,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const { createClient } = supabase;
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
-        // Load published NOVA Admin uploads into the existing student subject/block lists.
-        // Existing hard-coded resources are preserved; NOVA Admin rows are injected by category.
+        window.novaSiteAssets = window.novaSiteAssets || [];
+        // Load approved admin content while preserving the site's built-in resources.
         async function loadNOVAAdminFiles() {
             try {
                 const [{ data: rows, error: filesError }, { data: visibleBlocks, error: blocksError }] = await Promise.all([
@@ -4469,17 +4500,23 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 ]);
                 if (filesError) throw filesError;
                 if (blocksError) throw blocksError;
+                let assets = [];
+                const assetResult = await supabaseClient.from('nova_site_assets')
+                    .select('id, area_type, item_name, block_code, category, title, storage_path, is_visible, sort_order, created_at')
+                    .eq('is_visible', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+                if (assetResult.error) console.warn('NOVA additional files unavailable; apply nova-site-assets.sql:', assetResult.error);
+                else assets = assetResult.data || [];
 
                 const allowedBlocks = new Set((visibleBlocks || []).map(b => b.block_code));
 
                 // Clear old injected rows so refreshing never duplicates them.
                 Object.values(subjectFiles).forEach(subject => {
                     Object.values(subject || {}).forEach(block => {
-                        ['Lectures', 'Prelabs'].forEach(category => {
+                        ['Lectures', 'Prelabs', 'Records'].forEach(category => {
                             const list = block?.Data?.[category];
                             if (Array.isArray(list)) block.Data[category] = list.filter(f => !f.__novaAdminFile);
                         });
-                        ['From Doctor', 'Past Exams'].forEach(category => {
+                        ['From Doctor', 'Past Exams', 'Question Bank'].forEach(category => {
                             const list = block?.[category];
                             if (Array.isArray(list)) block[category] = list.filter(f => !f.__novaAdminFile);
                         });
@@ -4488,12 +4525,15 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
-                    if (!['Lectures', 'Prelabs', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
+                    if (!['Lectures', 'Prelabs', 'Records', 'From Doctor', 'Past Exams', 'Question Bank'].includes(row.category)) continue;
                     const subjectName = String(row.subject_name || '').trim();
                     if (!subjectName || !row.storage_path) continue;
 
                     let fileUrl = '';
-                    if (row.storage_path.startsWith('r2:')) {
+                    if (row.category === 'Records' && row.storage_path.startsWith('url:')) {
+                        fileUrl = row.storage_path.slice(4);
+                        if (!isTelegramPostUrl(fileUrl)) window.novaRecordAudioUrls.add(fileUrl);
+                    } else if (row.storage_path.startsWith('r2:')) {
                         const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', {
                             body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) }
                         });
@@ -4516,9 +4556,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
                     if (!subjectFiles[subjectName][row.block_code]) {
                         subjectFiles[subjectName][row.block_code] = {
-                            'Data': { 'Lectures': [], 'Prelabs': [] },
+                            'Data': { 'Lectures': [], 'Prelabs': [], 'Records': [] },
                             'From Doctor': [],
-                            'Past Exams': []
+                            'Past Exams': [],
+                            'Question Bank': []
                         };
                     }
                     const blockData = subjectFiles[subjectName][row.block_code];
@@ -4527,16 +4568,37 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         url: fileUrl,
                         __novaAdminFile: true,
                         __novaAdminFileId: row.id,
+                        __novaRecord: row.category === 'Records',
                     };
-                    if (['Lectures', 'Prelabs'].includes(row.category)) {
-                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [] };
+                    if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
+                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
                         if (!Array.isArray(blockData.Data[row.category])) blockData.Data[row.category] = [];
                         blockData.Data[row.category].push(file);
+                    } else if (row.category === 'Question Bank') {
+                        if (!Array.isArray(blockData['Question Bank'])) blockData['Question Bank'] = [];
+                        blockData['Question Bank'].push(file);
                     } else if (row.category === 'From Doctor' || row.category === 'Past Exams') {
                         if (!Array.isArray(blockData[row.category])) blockData[row.category] = [];
                         blockData[row.category].push(file);
                     }
                 }
+                const loadedAssets = [];
+                for (const row of assets) {
+                    if (!row.storage_path || !['extra_added', 'extra_unadded', 'portfolio'].includes(row.area_type)) continue;
+                    if (row.area_type === 'portfolio' && !allowedBlocks.has(row.block_code)) continue;
+                    let fileUrl = '';
+                    if (row.storage_path.startsWith('r2:')) {
+                        const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', { body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) } });
+                        if (ticketError || !ticket?.url) { console.warn('NOVA R2 asset URL unavailable:', row.title, ticketError || ticket); continue; }
+                        fileUrl = ticket.url;
+                    } else {
+                        const { data: signedData, error: signedError } = await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path, 60 * 60);
+                        if (signedError || !signedData?.signedUrl) { console.warn('NOVA asset URL unavailable:', row.title, signedError); continue; }
+                        fileUrl = signedData.signedUrl;
+                    }
+                    loadedAssets.push({ id: row.id, area_type: row.area_type, item_name: row.item_name, block_code: row.block_code, category: row.category, title: row.title, name: row.title, url: fileUrl, sort_order: row.sort_order, __novaAdminFile: true });
+                }
+                window.novaSiteAssets = loadedAssets;
                 console.info('NOVA Admin files loaded for students:', (rows || []).length);
             } catch (error) {
                 console.error('NOVA Admin content could not be loaded:', error);
@@ -4557,6 +4619,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if (activeId === 'homeSection') n2Home();
                 if (activeId === 'savedSection') renderSavedSection();
                 if (document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
+                const extraModal = document.getElementById('extraModal');
+                if (extraModal?.style.display === 'flex') openExtraContent(document.getElementById('extraTitle')?.textContent || '');
+                const portfolioModal = document.getElementById('portfolioModal');
+                if (portfolioModal?.style.display === 'flex' && currentPortfolioBlock) renderPortfolioContent(currentPortfolioBlock, document.getElementById('portfolioContent'));
                 updateStats();
             }, 350);
         }
@@ -4566,6 +4632,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 novaContentRealtimeChannel = supabaseClient.channel('nova-live-content')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'nova_content_files' }, novaRefreshVisibleContent)
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'nova_content_blocks' }, novaRefreshVisibleContent)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'nova_site_assets' }, novaRefreshVisibleContent)
                     .subscribe(status => {
                         if (status === 'SUBSCRIBED') novaRefreshVisibleContent();
                         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
@@ -4590,6 +4657,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
       <button type="button" id="novaAnnouncementToggle" onclick="novaAnnouncementTogglePublish()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 10px;cursor:pointer">...</button>
       <button type="button" onclick="novaOwnerConsoleClose()" style="border:1px solid #66552b;background:#211d14;color:#f5ebdf;border-radius:9px;padding:8px 14px;cursor:pointer">العودة إلى NOVA ✕</button>
     </div>
+
   </div>
   <iframe id="novaOwnerConsoleFrame" title="NOVA Owner Console" src="about:blank" style="display:block;width:100%;height:100%;min-height:0;border:0;background:#090909"></iframe>
 </section>
@@ -4718,7 +4786,8 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
 #novaWeeklyPanel{width:min(980px,100%);height:min(88vh,850px);overflow:auto;background:#121212;border:1px solid #9d7c32;border-radius:18px;padding:18px;color:#fff}
 .nw-select{background:#242424;color:#fff;border:1px solid #705a2c;border-radius:9px;padding:11px;min-width:130px}
 .nw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
-.nw-card{background:#202020;border:1px solid #40351e;border-radius:13px;padding:10px;cursor:pointer}
+.nw-card{--nw-accent:#d9b96c;background:linear-gradient(145deg,color-mix(in srgb,var(--nw-accent) 15%,#202020),#171717);border:1px solid color-mix(in srgb,var(--nw-accent) 70%,#40351e);border-radius:15px;padding:10px;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.nw-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px color-mix(in srgb,var(--nw-accent) 24%,transparent);border-color:var(--nw-accent)}.nw-card strong{display:block;padding:9px 5px 3px;color:var(--nw-accent)}.nw-card[data-block="B2"]{--nw-accent:#e5bd59}.nw-card[data-block="B3"]{--nw-accent:#69c7b4}.nw-card[data-block="B4"]{--nw-accent:#75a8e8}.nw-card[data-block="B5"]{--nw-accent:#c08cda}
+@media(prefers-reduced-motion:reduce){.saved-group,.saved-item,.nw-card{animation:none!important;transition:none!important}.saved-item:hover,.nw-card:hover{transform:none}}
 .nw-card img{width:100%;height:190px;object-fit:contain;background:#090909;border-radius:8px}
 #nwLightbox{position:fixed;inset:0;z-index:3100;background:#000f;display:none;align-items:center;justify-content:center;padding:12px}
 #nwLightbox img{max-width:96vw;max-height:92vh;object-fit:contain}
@@ -4767,7 +4836,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
   for(const row of chosen){
    const {data,error}=await supabaseClient.storage.from(bucket).createSignedUrl(row.image_path,900);
    if(error||!data?.signedUrl)continue;
-   const card=document.createElement('div');card.className='nw-card';
+   const card=document.createElement('div');card.className='nw-card';card.dataset.block=row.block_code;
    const img=document.createElement('img');img.src=data.signedUrl;img.alt=`${block} Week ${row.week_number}`;
    const title=document.createElement('strong');title.textContent=row.week_title||`Week ${row.week_number}`;
    card.append(img,title);card.onclick=()=>{document.getElementById('nwLargeImage').src=data.signedUrl;document.getElementById('nwLightbox').style.display='flex';};
