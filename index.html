@@ -996,11 +996,6 @@
         [data-theme="light"] .pdf-title-bar { color: #29251F; }
         .pdf-frame-wrap { flex: 1; background: #222; border-radius: 12px; overflow: auto; margin-top: 0.8rem; position: relative; }
         .pdf-frame { width: 100%; height: 100%; border: none; background: #fff; transition: transform 0.2s; transform-origin: top center; }
-
-        /* NOVA: crop the external Drive er without changing file URLs. */
-        .pdf-frame-wrap.drive-view { overflow: hidden; }
-        .pdf-frame-wrap.drive-view .pdf-frame { position: absolute; left: 0; top: -64px; width: 100%; height: calc(100% + 64px); }
-        .pdf-frame-wrap.drive-view .pdf-frame { transform-origin: center 64px; }
         #portfolioModal .modal-content { max-width: 1000px; padding: 0; position: relative; max-height: 85vh; height: 85vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; }
         #portfolioContent { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--gold-primary) transparent; }
         #portfolioContent::-webkit-scrollbar { width: 8px; }
@@ -2239,8 +2234,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </style>
 
     <script>
-        const NOVA_DRIVE_AUDIO_PREFIX = 'nova-drive-audio://';
-        function isAudioUrl(url) { return String(url || '').startsWith(NOVA_DRIVE_AUDIO_PREFIX) || /\.(mp3|m4a|wav|ogg|aac)$/i.test(url); }
+        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)$/i.test(url); }
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -2822,53 +2816,33 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         function openPDFViewerFromSaved(u, n, s, b, t, st) { openPDFViewer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
 
         let audioEl = null;
-        let novaAudioSourceRequest = 0;
-        async function resolveNovaDriveAudio(url) {
-            if (!String(url || '').startsWith(NOVA_DRIVE_AUDIO_PREFIX)) return url;
-            const fileId = decodeURIComponent(url.slice(NOVA_DRIVE_AUDIO_PREFIX.length));
-            const { data, error } = await supabaseClient.functions.invoke('google-drive-files', { body: { action: 'download-ticket', fileId } });
-            if (error) throw error;
-            if (!data?.url) throw new Error(data?.error || 'لم يصل رابط تشغيل صالح من Drive.');
-            return data.url;
-        }
         function openAudioPlayer(url, name, subject, block, type, subType, event) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
-            const requestId = ++novaAudioSourceRequest;
             const modal = document.getElementById('audioPlayerModal');
             modal.style.display = 'flex';
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
             audioEl = document.getElementById('novaAudioPlayer');
-            const player = audioEl;
-            player.pause(); player.removeAttribute('src'); player.load();
-            player.playbackRate = 1;
+            audioEl.src = url;
+            audioEl.playbackRate = 1;
+            audioEl.currentTime = 0;
             document.getElementById('audioProgressFill').style.width = '0%';
             document.getElementById('audioCurrentTime').innerText = '0:00';
             document.getElementById('audioDuration').innerText = '0:00';
             document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
-            player.onloadedmetadata = () => { document.getElementById('audioDuration').innerText = formatAudioTime(player.duration); };
-            player.ontimeupdate = () => {
-                const pct = player.duration ? (player.currentTime / player.duration) * 100 : 0;
+            audioEl.onloadedmetadata = () => { document.getElementById('audioDuration').innerText = formatAudioTime(audioEl.duration); };
+            audioEl.ontimeupdate = () => {
+                const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
                 document.getElementById('audioProgressFill').style.width = pct + '%';
                 document.getElementById('audioCurrentTime').innerText = formatAudioTime(audioEl.currentTime);
             };
-            player.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; };
-            resolveNovaDriveAudio(url).then(source => {
-                if (requestId !== novaAudioSourceRequest || player !== audioEl) return;
-                player.src = source;
-                return player.play();
-            }).catch(error => {
-                if (requestId !== novaAudioSourceRequest) return;
-                console.error('NOVA Drive audio:', error);
-                alert('تعذر تشغيل الملف الصوتي من Google Drive: ' + error.message);
-                document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
-            });
+            audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; };
+            audioEl.play().catch(() => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; });
             document.querySelectorAll('.audio-speed-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
             setLastOpened({ url, name, subject, block, type, subType, fileType: 'audio' });
             updateAudioStatusButtons();
         }
         function closeAudioPlayer() {
-            novaAudioSourceRequest++;
             if (audioEl) { audioEl.pause(); audioEl.src = ''; }
             document.getElementById('audioPlayerModal').style.display = 'none';
         }
@@ -2930,45 +2904,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             } catch (e) {}
             return files.filter(f => !isAudioUrl(f.url));
         }
-        let novaPdfSourceRequest = 0;
-        async function setNovaPdfSource(url) {
-            const requestId = ++novaPdfSourceRequest;
-            const frame = document.getElementById('pdfFrame');
-            const wrap = frame.closest('.pdf-frame-wrap');
-            let drive = false;
-            let source = url || 'about:blank';
-            const driveMarker = 'nova-drive://';
-            if (source.startsWith(driveMarker)) {
-                frame.src = 'about:blank';
-                try {
-                    const fileId = decodeURIComponent(source.slice(driveMarker.length));
-                    const { data, error } = await supabaseClient.functions.invoke('google-drive-files', {
-                        body: { action: 'download-ticket', fileId }
-                    });
-                    if (error) throw error;
-                    if (!data?.url) throw new Error(data?.error || 'لم يصل رابط تنزيل صالح من Drive.');
-                    if (requestId !== novaPdfSourceRequest) return;
-                    wrap.classList.remove('drive-view');
-                    frame.src = data.url;
-                } catch (error) {
-                    if (requestId !== novaPdfSourceRequest) return;
-                    console.error('NOVA Drive download:', error);
-                    alert('تعذر فتح الملف من Google Drive: ' + error.message);
-                }
-                return;
-            }
-            try {
-                const parsed = new URL(source, location.href);
-                drive = parsed.hostname === 'drive.google.com' || parsed.hostname === 'docs.google.com';
-                if (parsed.hostname === 'drive.google.com') {
-                    const match = parsed.pathname.match(/^\/file\/d\/([^/]+)/);
-                    if (match) { parsed.pathname = '/file/d/' + match[1] + '/preview'; source = parsed.href; }
-                }
-            } catch (_) {}
-            if (requestId !== novaPdfSourceRequest) return;
-            wrap.classList.toggle('drive-view', drive);
-            frame.src = source;
-        }
+        function setNovaPdfSource(url) { const frame=document.getElementById('pdfFrame');frame.closest('.pdf-frame-wrap').classList.remove('drive-view');frame.src=url||'about:blank'; }
         function openPDFViewer(url, name, subject, block, type, subType, event) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
             const list = getFilesForContext(subject, block, type, subType);
@@ -4520,7 +4456,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             try {
                 const [{ data: rows, error: filesError }, { data: visibleBlocks, error: blocksError }] = await Promise.all([
                     supabaseClient.from('nova_content_files')
-                        .select('id, block_code, subject_name, category, title, storage_path, drive_file_id, drive_mime_type, is_visible, sort_order, created_at')
+                        .select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at')
                         .eq('is_visible', true)
                         .order('sort_order', { ascending: true })
                         .order('created_at', { ascending: true }),
@@ -4550,22 +4486,16 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
                     const subjectName = String(row.subject_name || '').trim();
-                    if (!subjectName || (!row.storage_path && !row.drive_file_id)) continue;
+                    if (!subjectName || !row.storage_path) continue;
 
-                    let fileUrl = '';
-                    if (row.drive_file_id) {
-                        const isDriveAudio = /^audio\//i.test(row.drive_mime_type || '') || /\.mp3$/i.test(row.drive_file_name || '');
-                        fileUrl = (isDriveAudio ? 'nova-drive-audio://' : 'nova-drive://') + encodeURIComponent(row.drive_file_id);
-                    } else {
-                        const { data: signedData, error: signedError } = await supabaseClient
+                    const { data: signedData, error: signedError } = await supabaseClient
                             .storage.from('nova-academic-files')
                             .createSignedUrl(row.storage_path, 60 * 60);
                         if (signedError || !signedData?.signedUrl) {
                             console.warn('NOVA Admin file URL unavailable:', row.title, signedError);
                             continue;
                         }
-                        fileUrl = signedData.signedUrl;
-                    }
+                    const fileUrl = signedData.signedUrl;
 
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
                     if (!subjectFiles[subjectName][row.block_code]) {
@@ -4581,7 +4511,6 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         url: fileUrl,
                         __novaAdminFile: true,
                         __novaAdminFileId: row.id,
-                        __novaDriveFileId: row.drive_file_id || null
                     };
                     if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
                         if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
@@ -4777,4 +4706,29 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  function fillWeeks(block){
   const sel=document.getElementById('nwWeek'),prev=sel.value;
   const weeks=[...new Set(rows.filter(x=>x.block_code===block).map(x=>x.week_number))].sort((a,b)=>a-b);
-  sel.
+  sel.innerHTML='<option value="">كل الأسابيع</option>'+weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
+  if(weeks.includes(Number(prev)))sel.value=prev;
+ }
+ async function renderWeekly(){
+  const block=document.getElementById('nwBlock').value;fillWeeks(block);
+  const week=document.getElementById('nwWeek').value;
+  const chosen=rows.filter(x=>x.block_code===block&&(!week||x.week_number===Number(week)));
+  gallery.replaceChildren();
+  if(!chosen.length){gallery.textContent='لا توجد جداول منشورة لهذا البلوك أو الأسبوع.';return;}
+  for(const row of chosen){
+   const {data,error}=await supabaseClient.storage.from(bucket).createSignedUrl(row.image_path,900);
+   if(error||!data?.signedUrl)continue;
+   const card=document.createElement('div');card.className='nw-card';
+   const img=document.createElement('img');img.src=data.signedUrl;img.alt=`${block} Week ${row.week_number}`;
+   const title=document.createElement('strong');title.textContent=row.week_title||`Week ${row.week_number}`;
+   card.append(img,title);card.onclick=()=>{document.getElementById('nwLargeImage').src=data.signedUrl;document.getElementById('nwLightbox').style.display='flex';};
+   gallery.append(card);
+  }
+  if(!gallery.children.length)gallery.textContent='تعذر فتح صور الجداول. تحقق من صلاحيات التخزين.';
+ }
+ document.getElementById('nwBlock').addEventListener('change',()=>fillWeeks(document.getElementById('nwBlock').value));
+})();
+</script>
+
+</body>
+</html>
