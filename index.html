@@ -2230,7 +2230,8 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </style>
 
     <script>
-        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(String(url || '')); }
+        window.novaRecordAudioUrls = window.novaRecordAudioUrls || new Set();
+        function isAudioUrl(url) { const value=String(url||'');return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(value)||window.novaRecordAudioUrls.has(value); }
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -2306,6 +2307,9 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
         Object.keys(subjectFiles).forEach(sub => {
             Object.keys(subjectFiles[sub]).forEach(block => {
+                const groups=subjectFiles[sub][block];
+                if(groups.Data)for(const category of ['Lectures','Prelabs','Records'])groups.Data[category]=[];
+                for(const category of ['From Doctor','Past Exams','Question Bank'])if(Array.isArray(groups[category]))groups[category]=[];
                 if (!subjectFiles[sub][block]['Question Bank']) {
                     subjectFiles[sub][block]['Question Bank'] = [];
                 }
@@ -2385,7 +2389,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             if (!data) return [];
             const out = [];
             const d = data['Data'] || {};
-            ['Lectures', 'Prelabs'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
+            ['Lectures', 'Prelabs', 'Records'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
             (data['From Doctor'] || []).forEach(f => out.push(f));
             (data['Past Exams'] || []).forEach(f => out.push(f));
             (data['Question Bank'] || []).forEach(f => out.push(f));
@@ -2398,6 +2402,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const base = {
                 lectures: (d['Lectures'] || []).length,
                 prelabs: (d['Prelabs'] || []).length,
+                records: (d['Records'] || []).length,
                 pastExams: (data && data['Past Exams'] || []).length,
                 doctor: (data && data['From Doctor'] || []).length,
                 questionBank: (data && data['Question Bank'] || []).length,
@@ -2461,11 +2466,12 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     badge.innerHTML = `<i class="fa-solid ${info.icon}"></i> ${info.text}`;
                 }
                 const vals = card.querySelectorAll('.bd-stat-value');
-                if (vals.length >= 4) {
+                if (vals.length >= 5) {
                     vals[0].innerText = st.lectures;
                     vals[1].innerText = st.prelabs;
-                    vals[2].innerText = st.pastExams;
-                    vals[3].innerText = st.doctor;
+                    vals[2].innerText = st.records;
+                    vals[3].innerText = st.pastExams;
+                    vals[4].innerText = st.doctor;
                 }
             });
         }
@@ -3373,6 +3379,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="bd-stats-row">
                         <div class="bd-stat"><i class="fa-solid fa-chalkboard-user"></i><span class="bd-stat-value">${stats.lectures}</span><span class="bd-stat-label">Lectures</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-flask"></i><span class="bd-stat-value">${stats.prelabs}</span><span class="bd-stat-label">Prelabs</span></div>
+                        <div class="bd-stat"><i class="fa-solid fa-microphone"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
                     </div>
@@ -3446,6 +3453,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -3480,6 +3488,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 contentHTML = `<div style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-microphone', 'records')}
                 </div>`;
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
@@ -4458,12 +4467,13 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if (filesError) throw filesError;
                 if (blocksError) throw blocksError;
 
+                window.novaRecordAudioUrls.clear();
                 const allowedBlocks = new Set((visibleBlocks || []).map(b => b.block_code));
 
                 // Clear old injected rows so refreshing never duplicates them.
                 Object.values(subjectFiles).forEach(subject => {
                     Object.values(subject || {}).forEach(block => {
-                        ['Lectures', 'Prelabs'].forEach(category => {
+                        ['Lectures', 'Prelabs', 'Records'].forEach(category => {
                             const list = block?.Data?.[category];
                             if (Array.isArray(list)) block.Data[category] = list.filter(f => !f.__novaAdminFile);
                         });
@@ -4476,12 +4486,15 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
                 for (const row of (rows || [])) {
                     if (!/^B[2-5]$/.test(row.block_code) || !allowedBlocks.has(row.block_code)) continue;
-                    if (!['Lectures', 'Prelabs', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
+                    if (!['Lectures', 'Prelabs', 'Records', 'From Doctor', 'Past Exams'].includes(row.category)) continue;
                     const subjectName = String(row.subject_name || '').trim();
                     if (!subjectName || !row.storage_path) continue;
 
                     let fileUrl = '';
-                    if (row.storage_path.startsWith('r2:')) {
+                    if (row.category === 'Records' && row.storage_path.startsWith('url:')) {
+                        fileUrl = row.storage_path.slice(4);
+                        window.novaRecordAudioUrls.add(fileUrl);
+                    } else if (row.storage_path.startsWith('r2:')) {
                         const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', {
                             body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) }
                         });
@@ -4516,8 +4529,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         __novaAdminFile: true,
                         __novaAdminFileId: row.id,
                     };
-                    if (['Lectures', 'Prelabs'].includes(row.category)) {
-                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [] };
+                    if (['Lectures', 'Prelabs', 'Records'].includes(row.category)) {
+                        if (!blockData.Data) blockData.Data = { 'Lectures': [], 'Prelabs': [], 'Records': [] };
                         if (!Array.isArray(blockData.Data[row.category])) blockData.Data[row.category] = [];
                         blockData.Data[row.category].push(file);
                     } else if (row.category === 'From Doctor' || row.category === 'Past Exams') {
