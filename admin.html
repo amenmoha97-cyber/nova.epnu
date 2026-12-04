@@ -334,7 +334,7 @@ let contentFiles=[], contentBlocks=[], editingContentId=null;
 const CONTENT_BUCKET='nova-academic-files';
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
 function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
-function contentMimeType(file){if(/\.mp3$/i.test(file.name))return'audio/mpeg';if(/\.m4a$/i.test(file.name))return'audio/mp4';return file.type||'application/pdf';}
+function contentMimeType(file){const name=String(file.name||'').toLowerCase(),type=String(file.type||'').toLowerCase();if(name.endsWith('.mp3')||type==='audio/mpeg')return'audio/mpeg';if(name.endsWith('.m4a')||['audio/x-m4a','audio/m4a','audio/mp4'].includes(type))return'audio/mp4';return type||'application/pdf';}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -515,6 +515,4 @@ $('wsgAdminList').addEventListener('click',async e=>{
   await verifyOwner();
   if(t){const row=wsgRows.find(x=>x.id===t.dataset.wsgToggle);const {error}=await supabaseClient.from('nova_weekly_schedules').update({is_published:!row.is_published}).eq('id',row.id);if(error)throw error;await wsgLoad();}
   if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
-   const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
-   const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
- }cat
+   const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row
