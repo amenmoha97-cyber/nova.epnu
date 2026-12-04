@@ -91,7 +91,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="msg" id="contentMsg"></div>
           </div>
           <div class="maincard">
-            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو ملف</h3><p>Supabase يقبل ملفات PDF حتى 50 MB.</p></div></div>
+            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase يقبل ملفات PDF وMP3 حتى 50 MB.</p></div></div>
             <div class="toolbar">
               <input class="field" id="contentTitle" placeholder="عنوان المحاضرة / الملف">
               <input class="field" id="contentSubject" placeholder="اسم المادة">
@@ -100,12 +100,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               
               
               
-              <input class="field" id="contentFile" type="file" accept="application/pdf,.pdf">
-              <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF</button>
+              <input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,.pdf,.mp3">
+              <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button>
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
             </div>
             <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
-            <div class="notice" id="contentUploadNotice">Supabase Storage: ملفات PDF حتى 50 MB.</div></div>
+            <div class="notice" id="contentUploadNotice">PDF أو MP3 حتى 50 MB لكل ملف. اختر تصنيف Records للتسجيلات.</div></div>
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة NOVA ومخزن الملفات.</p></div></div>
@@ -334,6 +334,7 @@ let contentFiles=[], contentBlocks=[], editingContentId=null;
 const CONTENT_BUCKET='nova-academic-files';
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
 function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
+function contentMimeType(file){if(/\.mp3$/i.test(file.name))return'audio/mpeg';return file.type||'application/pdf';}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -400,19 +401,20 @@ async function reorderContentFiles(fromId,toId){
  try{await verifyOwner();for(let i=0;i<group.length;i++){const item=group[i],next=(i+1)*10;if(Number(item.sort_order)!==next){const {error}=await supabaseClient.from('nova_content_files').update({sort_order:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error)throw error;item.sort_order=next;}}contentFiles=contentFiles.map(x=>group.find(g=>g.id===x.id)||x);renderContentFiles();message('contentMsg','تم حفظ ترتيب الملفات.');}
  catch(e){message('contentMsg','تعذر حفظ الترتيب: '+e.message);await loadContent();}
 }
-function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('fileFormTitle').textContent='إضافة محاضرة أو ملف PDF';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ PDF';$('cancelEditBtn').hidden=true;}
+function resetContentForm(){editingContentId=null;$('contentTitle').value='';$('contentSubject').value='';$('contentFile').value='';$('fileFormTitle').textContent='إضافة محاضرة أو تسجيل صوتي';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف';$('cancelEditBtn').hidden=true;}
 function editContentFile(x){editingContentId=x.id;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name;$('contentBlock').value=x.block_code;$('contentCategory').value=x.category;$('contentFile').value='';$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
 
 async function saveContentFile(){
  const title=$('contentTitle').value.trim(),subject=$('contentSubject').value.trim(),block=$('contentBlock').value,category=$('contentCategory').value,file=$('contentFile').files[0],btn=$('saveContentBtn');
  if(!title||!subject){contentUploadMessage('اكتب عنوان الملف واسم المادة.');return;}
- if(!editingContentId&&!file){contentUploadMessage('اختر ملف PDF أولاً.');return;}
- if(file&&(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))){contentUploadMessage('اختر ملف PDF.');return;}
+ if(!editingContentId&&!file){contentUploadMessage('اختر ملف PDF أو MP3 أولاً.');return;}
+ const mime=file?contentMimeType(file):'';
+ if(file&&!['application/pdf','audio/mpeg'].includes(mime)){contentUploadMessage('المتاح حاليًا PDF أو MP3 فقط.');return;}
  if(file&&file.size>52428800){contentUploadMessage('حد Supabase الحالي 50 MB.');return;}
  btn.disabled=true;contentUploadMessage('جارٍ رفع الملف إلى Supabase...');
  try{await verifyOwner();
-  if(file&&editingContentId){const old=contentFiles.find(x=>x.id===editingContentId);const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,storage_path:path,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
-  }else if(file){const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;const {error:ins}=await supabaseClient.from('nova_content_files').insert({title,subject_name:subject,block_code:block,category,storage_path:path,is_visible:true});if(ins){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw ins;}}
+  if(file&&editingContentId){const old=contentFiles.find(x=>x.id===editingContentId);const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:mime,upsert:false});if(up)throw up;const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,storage_path:path,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;
+  }else if(file){const path=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:mime,upsert:false});if(up)throw up;const {error:ins}=await supabaseClient.from('nova_content_files').insert({title,subject_name:subject,block_code:block,category,storage_path:path,is_visible:true});if(ins){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw ins;}}
   else {const {error}=await supabaseClient.from('nova_content_files').update({title,subject_name:subject,block_code:block,category,updated_at:new Date().toISOString()}).eq('id',editingContentId);if(error)throw error;}
   resetContentForm();await loadContent();contentUploadMessage('تم حفظ الملف بنجاح.');
  }catch(e){contentUploadMessage('فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
@@ -517,9 +519,4 @@ $('wsgAdminList').addEventListener('click',async e=>{
    const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
  }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
 });
-$('wsgRefresh').addEventListener('click',wsgLoad);
-document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
-</script>
-
-</body>
-</html>
+$('wsgRe
