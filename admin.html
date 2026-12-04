@@ -91,7 +91,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="msg" id="contentMsg"></div>
           </div>
           <div class="maincard">
-            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase يقبل ملفات PDF وMP3 حتى 50 MB.</p></div></div>
+            <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase يقبل PDF وMP3 وM4A حتى 50 MB.</p></div></div>
             <div class="toolbar">
               <input class="field" id="contentTitle" placeholder="عنوان المحاضرة / الملف">
               <input class="field" id="contentSubject" placeholder="اسم المادة">
@@ -100,12 +100,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               
               
               
-              <input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,.pdf,.mp3">
+              <input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a">
               <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button>
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
             </div>
             <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
-            <div class="notice" id="contentUploadNotice">PDF أو MP3 حتى 50 MB لكل ملف. اختر تصنيف Records للتسجيلات.</div></div>
+            <div class="notice" id="contentUploadNotice">PDF أو MP3 أو M4A حتى 50 MB لكل ملف. اختر تصنيف Records للتسجيلات.</div>
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة NOVA ومخزن الملفات.</p></div></div>
@@ -334,7 +334,7 @@ let contentFiles=[], contentBlocks=[], editingContentId=null;
 const CONTENT_BUCKET='nova-academic-files';
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
 function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
-function contentMimeType(file){if(/\.mp3$/i.test(file.name))return'audio/mpeg';return file.type||'application/pdf';}
+function contentMimeType(file){if(/\.mp3$/i.test(file.name))return'audio/mpeg';if(/\.m4a$/i.test(file.name))return'audio/mp4';return file.type||'application/pdf';}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -409,7 +409,7 @@ async function saveContentFile(){
  if(!title||!subject){contentUploadMessage('اكتب عنوان الملف واسم المادة.');return;}
  if(!editingContentId&&!file){contentUploadMessage('اختر ملف PDF أو MP3 أولاً.');return;}
  const mime=file?contentMimeType(file):'';
- if(file&&!['application/pdf','audio/mpeg'].includes(mime)){contentUploadMessage('المتاح حاليًا PDF أو MP3 فقط.');return;}
+ if(file&&!['application/pdf','audio/mpeg','audio/mp4'].includes(mime)){contentUploadMessage('المتاح حاليًا PDF أو MP3 أو M4A فقط.');return;}
  if(file&&file.size>52428800){contentUploadMessage('حد Supabase الحالي 50 MB.');return;}
  btn.disabled=true;contentUploadMessage('جارٍ رفع الملف إلى Supabase...');
  try{await verifyOwner();
@@ -517,6 +517,4 @@ $('wsgAdminList').addEventListener('click',async e=>{
   if(d){const row=wsgRows.find(x=>x.id===d.dataset.wsgDelete);if(!confirm('حذف صورة الجدول نهائيًا؟'))return;
    const {error:del}=await supabaseClient.from('nova_weekly_schedules').delete().eq('id',row.id);if(del)throw del;
    const {error:rm}=await supabaseClient.storage.from(WSG_BUCKET).remove([row.image_path]);if(rm)throw rm;await wsgLoad();}
- }catch(err){$('wsgMsg').textContent='تعذر تنفيذ العملية: '+err.message;}
-});
-$('wsgRe
+ }cat
