@@ -2372,14 +2372,15 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         function getFileStatusMap() {
             try {
                 const all = JSON.parse(localStorage.getItem('nova_file_status') || '{}');
-                return all[getUserKey()] || {};
+                return npStatusAliases(all[getUserKey()] || {});
             } catch (e) { return {}; }
         }
         function saveFileStatusMap(map) {
             let all = {};
             try { all = JSON.parse(localStorage.getItem('nova_file_status') || '{}'); } catch (e) {}
-            all[getUserKey()] = map;
+            all[getUserKey()] = npSaveAliases(map);
             localStorage.setItem('nova_file_status', JSON.stringify(all));
+            npDirty=true; npQueue();
         }
         function getFileStatus(url) {
             const m = getFileStatusMap();
@@ -2694,6 +2695,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         function setLastOpened(file) {
             const data = { ...file, timestamp: Date.now() };
             localStorage.setItem('nova_last_opened:'+getUserKey(), JSON.stringify(data));
+            npOpened(file);
             renderContinueCard();
         }
         function getLastOpened() {
@@ -3892,6 +3894,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
                 const displayName = (profile && profile.full_name) ? profile.full_name : email;
                 localStorage.setItem("nova_active_user", JSON.stringify({name: displayName, email, supabaseId: authData.user.id}));
+                npWrite(npLocalKey("login"),Date.now());
                 setBtnLoading(btn, false);
                 setBtnSuccess(btn);
                 setTimeout(() => { showMainApp(displayName); }, 700);
@@ -4002,6 +4005,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             renderTimer();
         }
         async function logout() {
+            await npSync();
             try {
                 const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
                 if (error) throw error;
@@ -4690,7 +4694,7 @@ async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!ownerAccess){novaGate('NOVA تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('NOVA maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 await novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();novaSubscribeContentRealtime();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');await loadNOVAAdminFiles();novaSubscribeContentRealtime();if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');npLastInput=Date.now();npQueue();}}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
@@ -4848,5 +4852,27 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
 })();
 </script>
 
+<script>
+// NOVA Progress telemetry: no signed URLs, passwords or session tokens are uploaded.
+let npDevice, npLastInput=Date.now(), npLastTick=Date.now(), npBusy=false, npDirty=false, npLastSync=0;
+function npRead(key, fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
+function npWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){console.warn('NOVA progress storage',e);}}
+function npDeviceId(){if(!npDevice){npDevice=localStorage.getItem('nova_progress_device');if(!/^[0-9a-f-]{36}$/i.test(npDevice||'')){npDevice=crypto.randomUUID();localStorage.setItem('nova_progress_device',npDevice);}}return npDevice;}
+function npCatalog(){const list=[];for(const subject of Object.keys(subjectFiles)){for(const block of ['B2','B3','B4','B5']){const d=subjectFiles[subject]?.[block];if(!d)continue;for(const category of ['Lectures','Prelabs','Records','From Doctor','Past Exams','Question Bank']){for(const f of (d.Data?.[category]||d[category]||[])){const key=f.__novaAdminFileId?'admin:'+f.__novaAdminFileId:'builtin:'+JSON.stringify([subject,block,category,f.name,f.url]);list.push({key,url:f.url,title:String(f.name||''),subject,block,category});}}}}return list;}
+// Keep stable IDs locally so renewed signed links do not erase progress.
+function npStatusAliases(map){for(const f of npCatalog()){if(map[f.key])map[f.url]={...map[f.key]};else if(map[f.url])map[f.key]={...map[f.url]};}return map;}
+function npSaveAliases(map){for(const f of npCatalog())if(map[f.url])map[f.key]={...map[f.url]};return map;}
+function npIsStudent(){return typeof naActive!=='undefined'&&naActive&&!naAdmin&&getUserKey()!=='guest';}
+function npLocalKey(s){return 'nova_progress_'+s+':'+getUserKey();}
+function npOpened(file){if(!npIsStudent())return;const f=npCatalog().find(x=>x.url===file.url&&x.subject===file.subject&&x.block===file.block)||npCatalog().find(x=>x.url===file.url);if(!f)return;const opens=npRead(npLocalKey('opens'),{});opens[f.key]=Date.now();npWrite(npLocalKey('opens'),opens);npDirty=true;npQueue();}
+function npDay(){return new Date().toISOString().slice(0,10);}
+function npTick(){const now=Date.now(),dt=Math.min(5,Math.max(0,Math.floor((now-npLastTick)/1000)));npLastTick=now;if(!npIsStudent()||!dt)return;const audio=document.getElementById('novaAudioPlayer');const playing=!!(audio&&!audio.paused&&!audio.ended&&audio.readyState>=2);const visible=!document.hidden&&now-npLastInput<120000;const focus=visible&&timerRunning&&timerMode==='focus';if(!visible&&!playing)return;const k=npLocalKey('daily'),day=npDay(),all=npRead(k,{}),r=all[day]||{active_seconds:0,audio_seconds:0,focus_seconds:0};if(visible||playing)r.active_seconds=Math.min(86400,r.active_seconds+dt);if(playing)r.audio_seconds=Math.min(86400,r.audio_seconds+dt);if(focus)r.focus_seconds=Math.min(86400,r.focus_seconds+dt);all[day]=r;npWrite(k,all);npDirty=true;}
+function npSnapshot(){const map=getFileStatusMap(),opened=npRead(npLocalKey('opens'),{}),last=getLastOpened();const local=npRead("nova_file_status",{});local[getUserKey()]=map;npWrite("nova_file_status",local);return {last_login:npRead(npLocalKey("login"),null),resources:npCatalog().map(f=>({id:f.key.startsWith('admin:')?f.key:'builtin:'+JSON.stringify([f.subject,f.block,f.category,f.title]),title:f.title,subject:f.subject,block:f.block,category:f.category,memorized:!!map[f.url]?.memorized,reviewed:!!map[f.url]?.reviewed,opened_at:opened[f.key]||null})),last_resource:last?{title:last.name,subject:last.subject,block:last.block,at:last.timestamp}:null};}
+async function npSync(){if(npBusy||!npIsStudent())return;npBusy=true;npDirty=false;const uid=getUserKey();try{const {data,error}=await supabaseClient.auth.getSession();if(error||data.session?.user.id!==uid||!npIsStudent())return;const device_id=npDeviceId(),snapshot=npSnapshot(),daily=npRead(npLocalKey('daily'),{});const p=await supabaseClient.from('nova_student_progress').upsert({user_id:uid,device_id,snapshot},{onConflict:'user_id,device_id'});if(p.error)throw p.error;const rows=Object.entries(daily).map(([activity_day,r])=>({user_id:uid,device_id,activity_day,...r}));if(rows.length){const a=await supabaseClient.from('nova_student_activity').upsert(rows,{onConflict:'user_id,device_id,activity_day'});if(a.error)throw a.error;}npLastSync=Date.now();}catch(e){npDirty=true;console.warn('NOVA progress sync:',e.message||e);}finally{npBusy=false;}}
+let npPending;function npQueue(){clearTimeout(npPending);npPending=setTimeout(npSync,1500);}
+for(const ev of ['pointerdown','keydown','scroll','touchstart'])document.addEventListener(ev,()=>{npLastInput=Date.now();},{passive:true});
+setInterval(npTick,5000);setInterval(()=>{if(npDirty&&Date.now()-npLastSync>=30000)npSync();},30000);
+
+</script>
 </body>
 </html>
