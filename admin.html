@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -52,6 +60,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <button data-view="users"><i class="fa-solid fa-users"></i> إدارة المستخدمين</button>
         <button data-view="content"><i class="fa-solid fa-book-open"></i> المحتوى والبلوكات</button>
         <button data-view="timetable"><i class="fa-solid fa-calendar-days"></i> الجدول الدراسي</button>
+        <button data-view="progress"><i class="fa-solid fa-graduation-cap"></i> تقدم الطلاب</button>
         <button data-view="analytics"><i class="fa-solid fa-chart-line"></i> الإحصائيات</button>
         <button data-view="settings"><i class="fa-solid fa-sliders"></i> إعدادات المنصة</button>
         <button data-view="security"><i class="fa-solid fa-shield-halved"></i> الأمان والسجل</button>
@@ -135,6 +144,17 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div id="wsgAdminList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div>
  </div>
 </section>
+<section class="view" id="view-progress">
+ <div class="welcome"><h2>Student Progress | تقدم الطلاب</h2><p>تقدم المذاكرة المصرّح به من الطالب ونشاط المنصة؛ ليس قياسًا للتحصيل أو الحضور الفعلي.</p></div>
+ <div class="stats"><div class="stat"><strong id="npTotal">—</strong><span>الطلاب</span></div><div class="stat"><strong id="npActive">—</strong><span>نشطون اليوم (UTC)</span></div><div class="stat"><strong id="npAvg">—</strong><span>متوسط التقدم للطلاب ذوي البيانات</span></div><div class="stat"><strong id="npUnknown">—</strong><span>لم تصل بياناتهم</span></div></div>
+ <div class="maincard"><div class="sectionhead"><h3>متوسط تقدم البلوكات</h3></div><div id="npTrend"></div><h3>النشاط خلال آخر 30 يومًا</h3><div id="npChart" style="height:100px;display:flex;align-items:flex-end;gap:3px" aria-label="النشاط اليومي"></div><p id="npPeriods"></p></div>
+ <div class="maincard"><div class="sectionhead"><h3>تقرير الطلاب</h3><div class="actions"><button class="btn" onclick="npLoad()">تحديث</button><button class="btn primary" onclick="npExport()">تصدير Excel CSV</button></div></div>
+ <div class="toolbar"><input class="field" id="npSearch" placeholder="الاسم أو البريد"><select class="field" id="npBlock"><option value="">كل البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select><select class="field" id="npSubject"></select><select class="field" id="npInactive"><option value="">كل النشاط</option><option value="3">آخر مزامنة منذ 3 أيام أو أكثر / لا بيانات</option><option value="7">7 أيام أو أكثر / لا بيانات</option><option value="30">30 يومًا أو أكثر / لا بيانات</option></select></div>
+ <div class="notice">التقدم = (المذاكرة + المراجعة) ÷ (ضعف عدد الموارد). يعرض أحدث جهاز مزامن، بينما أوقات النشاط تجمع الأجهزة وقد تتداخل. لا تُحتسب مدة تيليجرام أو التسجيلات الخارجية. الأيام بتوقيت UTC.</div><div class="msg" id="npMsg" role="status"></div>
+ <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>التقدم</th><th>مذاكرة</th><th>مراجعة</th><th>فتح</th><th>نشاط 30 يومًا</th><th>آخر مزامنة</th><th>تفاصيل</th></tr></thead><tbody id="npBody"></tbody></table></div></div>
+ <div class="maincard" id="npDetail" hidden><div class="sectionhead"><h3 id="npDetailTitle"></h3><button class="btn" onclick="$('npDetail').hidden=true">إغلاق</button></div><p id="npDetailInfo"></p><p id="npSubjectSummary"></p><div class="tablewrap"><table><thead><tr><th>البلوك</th><th>المادة</th><th>التصنيف</th><th>المورد</th><th>فتح</th><th>مذاكرة</th><th>مراجعة</th></tr></thead><tbody id="npDetailBody"></tbody></table></div></div>
+</section>
+
 <section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
         <section class="view" id="view-settings">
 <div class="maincard"><h3>إعدادات المنصة</h3>
@@ -454,6 +474,7 @@ document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',
   document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
   if(b.dataset.view==='content')loadContent();
+  if(b.dataset.view==='progress')npLoad();
   if(b.dataset.view==='timetable')loadTimetable();
   if(b.dataset.view==='overview')loadSystemStatus();if(b.dataset.view==='settings')loadPlatformSettings();
 }));
@@ -551,5 +572,26 @@ $('wsgRefresh').addEventListener('click',wsgLoad);
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='timetable')wsgLoad();}));
 </script>
 
+<script>
+let npAdminRows=[],npAdminDaily=[],npAdminUsers=[],npAdminRun=0;
+const npH=s=>esc(s),npTime=s=>`${Math.floor((Number(s)||0)/3600)}h ${Math.floor(((Number(s)||0)%3600)/60)}m`;
+function npStats(r){const n=r.length,m=r.filter(x=>x.memorized).length,v=r.filter(x=>x.reviewed).length,o=r.filter(x=>x.opened_at).length;return {n,m,v,o,p:n?Math.round(100*(m+v)/(2*n)):0};}
+async function npAll(table,fields){const out=[];for(let start=0;;start+=500){let q=supabaseClient.from(table).select(fields).order('user_id').order('device_id');if(table==='nova_student_activity')q=q.order('activity_day').gte('activity_day',new Date(Date.now()-29*86400000).toISOString().slice(0,10));const {data,error}=await q.range(start,start+499);if(error)throw error;out.push(...data);if(data.length<500)return out;}}
+async function npLoad(){const run=++npAdminRun;$('npMsg').textContent='جارٍ تحميل تقدم الطلاب...';try{if(!await verifyOwner())throw Error('غير مصرح');const [u,p,a]=await Promise.all([supabaseClient.rpc('nova_admin_list'),npAll('nova_student_progress','user_id,device_id,snapshot,updated_at'),npAll('nova_student_activity','user_id,device_id,activity_day,active_seconds,audio_seconds,focus_seconds')]);if(u.error)throw u.error;if(run!==npAdminRun)return;npAdminUsers=(u.data||[]).filter(x=>!x.is_admin);npAdminRows=p;npAdminDaily=a;npRender();$('npMsg').textContent='تم التحميل — التقدم من أحدث جهاز أرسل بيانات؛ أوقات النشاط تقديرية.';}catch(e){if(run===npAdminRun){npAdminUsers=[];npAdminRows=[];npAdminDaily=[];npRender();$('npMsg').textContent='تعذر تحميل البيانات: '+e.message;}}}
+function npStudent(u){const rows=npAdminRows.filter(r=>r.user_id===u.user_id).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));const latest=rows[0];const all=Array.isArray(latest?.snapshot?.resources)?latest.snapshot.resources.filter(f=>f&&typeof f==='object'):[];const block=$('npBlock').value,subject=$('npSubject').value;const r=all.filter(x=>(!block||x.block===block)&&(!subject||x.subject===subject));const login=Math.max(0,...rows.map(r=>Number(r.snapshot?.last_login)||0));const day=npAdminDaily.filter(x=>x.user_id===u.user_id);const sums={active:0,audio:0,focus:0};for(const d of day){sums.active+=d.active_seconds;sums.audio+=d.audio_seconds;sums.focus+=d.focus_seconds;}return {u,latest,all,r,s:npStats(r),day,sums,login};}
+function npFiltered(){const q=$('npSearch').value.trim().toLowerCase(),inactive=$('npInactive').value;return npAdminUsers.map(npStudent).filter(x=>[x.u.email,x.u.full_name,x.u.name].some(v=>String(v||'').toLowerCase().includes(q))&&(!inactive||!x.latest||Date.now()-Date.parse(x.latest.updated_at)>=Number(inactive)*86400000)).sort((a,b)=>(b.latest?b.s.p:-1)-(a.latest?a.s.p:-1));}
+function npRender(){const all=npAdminUsers.map(npStudent),known=all.filter(x=>x.latest),today=new Date().toISOString().slice(0,10);$('npTotal').textContent=all.length;$('npActive').textContent=all.filter(x=>x.day.some(d=>d.activity_day===today&&d.active_seconds>0)).length;$('npAvg').textContent=known.length?Math.round(known.reduce((a,x)=>a+x.s.p,0)/known.length)+'%':'—';$('npUnknown').textContent=all.length-known.length;const body=$('npBody');body.replaceChildren();for(const x of npFiltered()){const tr=document.createElement('tr');tr.innerHTML=`<td>${npH(x.u.full_name||x.u.name||x.u.email)}</td><td>${npH(x.u.email)}</td><td>${x.latest?x.s.p+'%':'لا بيانات'}</td><td>${x.latest?x.s.m+' / '+x.s.n:'—'}</td><td>${x.latest?x.s.v+' / '+x.s.n:'—'}</td><td>${x.latest?x.s.o+' / '+x.s.n:'—'}</td><td>${npTime(x.sums.active)}</td><td>${x.latest?npH(new Date(x.latest.updated_at).toLocaleString('ar-EG')):'—'}</td><td></td>`;const b=document.createElement('button');b.className='btn';b.textContent='التفاصيل';b.onclick=()=>npDetail(x);tr.lastElementChild.append(b);body.append(tr);}if(!body.children.length)body.innerHTML='<tr><td colspan="9">لا توجد نتائج</td></tr>';npTrend(known);}
+function npTrend(known){const host=$('npTrend');host.replaceChildren();for(const block of ['B2','B3','B4','B5']){const stats=known.map(x=>npStats(x.all.filter(f=>f.block===block))).filter(x=>x.n);const p=stats.length?Math.round(stats.reduce((n,x)=>n+x.p,0)/stats.length):0;const d=document.createElement('div');d.style.margin='9px 0';d.innerHTML=`<span>${block} — ${stats.length?p+'%':'—'}</span><progress max="100" value="${p}" style="width:100%;accent-color:#d4af37"></progress>`;host.append(d);}const dayMap={};for(const x of known)for(const d of x.day)dayMap[d.activity_day]=(dayMap[d.activity_day]||0)+d.active_seconds;const dates=Array.from({length:30},(_,i)=>new Date(Date.now()-(29-i)*86400000).toISOString().slice(0,10));const max=Math.max(1,...dates.map(d=>dayMap[d]||0));const chart=$('npChart');chart.replaceChildren();for(const d of dates){const bar=document.createElement('div');bar.style.cssText=`flex:1;min-width:3px;background:#d4af37;height:${Math.max(1,(dayMap[d]||0)/max*100)}%;border-radius:3px 3px 0 0`;bar.title=d+' — '+npTime(dayMap[d]||0);chart.append(bar);}const total=(n)=>dates.slice(-n).reduce((a,d)=>a+(dayMap[d]||0),0);$('npPeriods').textContent=`اليوم: ${npTime(total(1))} | 7 أيام: ${npTime(total(7))} | 30 يومًا: ${npTime(total(30))}`;}
+function npDetail(x){$('npDetail').hidden=false;$('npDetailTitle').textContent=x.u.full_name||x.u.name||x.u.email;$('npDetailInfo').textContent=`${x.latest?'آخر مورد: '+(x.latest.snapshot?.last_resource?.title||'—'):'لم تصل بيانات بعد'} | آخر دخول بكلمة مرور: ${x.login&&x.login<=8640000000000000?new Date(x.login).toLocaleString('ar-EG'):'غير مسجل'} | نشاط 30 يومًا: ${npTime(x.sums.active)} | استماع: ${npTime(x.sums.audio)} | مؤقت التركيز: ${npTime(x.sums.focus)} | أيام النشاط: ${new Set(x.day.filter(d=>d.active_seconds>0).map(d=>d.activity_day)).size}`;const body=$('npDetailBody');body.replaceChildren();for(const f of x.r){const tr=document.createElement('tr');for(const val of [f.block,f.subject,f.category,f.title,f.opened_at?'نعم':'غير مسجل',f.memorized?'نعم':'لا',f.reviewed?'نعم':'لا']){const td=document.createElement('td');td.textContent=val||'—';tr.append(td);}body.append(tr);}const grouped={};for(const f of x.r)(grouped[f.block+' / '+f.subject]??=[]).push(f);$('npSubjectSummary').textContent=Object.entries(grouped).map(([k,v])=>`${k}: ${npStats(v).p}%`).join(' | ');$('npDetail').scrollIntoView({behavior:'smooth'});}
+function npExport(){const safe=v=>{let s=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const rows=[['Name','Email','Progress %','Memorized','Reviewed','Opened','Total','Active seconds 30d','Audio seconds 30d','Focus seconds 30d','Last sync UTC']];for(const x of npFiltered())rows.push([x.u.full_name||x.u.name,x.u.email,x.latest?x.s.p:'No data',x.latest?x.s.m:'',x.latest?x.s.v:'',x.latest?x.s.o:'',x.latest?x.s.n:'',x.sums.active,x.sums.audio,x.sums.focus,x.latest?.updated_at]);const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='NOVA-student-progress.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('npSubject').replaceChildren(new Option('كل المواد',''),...CONTENT_SUBJECTS.map(s=>new Option(s,s)));
+for(const id of ['npSearch','npBlock','npSubject','npInactive'])$(id).addEventListener(id==='npSearch'?'input':'change',()=>{$('npDetail').hidden=true;npRender();});
+supabaseClient.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'){npAdminRun++;npAdminRows=[];npAdminDaily=[];npAdminUsers=[];$('npDetail').hidden=true;npRender();}});
+
+</script>
 </body>
 </html>
+
+
+
+
