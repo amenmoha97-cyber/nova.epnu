@@ -1,11 +1,3 @@
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -34,7 +26,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
 .content-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.file-name{max-width:240px;overflow-wrap:anywhere}.drag-handle{display:inline-block;cursor:grab;color:var(--gold2);font-size:18px;padding:3px 10px;user-select:none}.dragging{opacity:.4}.drag-over{outline:2px dashed var(--gold);outline-offset:-3px}@media(min-width:851px){.shell{max-width:none;width:100%;min-height:100vh;padding:clamp(14px,2vw,28px)}.layout{min-height:calc(100vh - 150px)}.content{min-width:0}}body{min-height:100vh}
-</style>
+ .naGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.naGrid>*{min-width:0}.naMeter{margin:12px 0}.naMeter progress{width:100%;height:10px;accent-color:var(--gold)}.naMeter span{display:flex;justify-content:space-between;gap:10px;font-size:13px}#naChart{overflow-x:auto}#naChart svg{display:block;width:100%;min-width:350px;height:auto} @media(max-width:850px){.naGrid{grid-template-columns:1fr}} </style>
 
 </head>
 <body>
@@ -155,7 +147,15 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
  <div class="maincard" id="npDetail" hidden><div class="sectionhead"><h3 id="npDetailTitle"></h3><button class="btn" onclick="$('npDetail').hidden=true">إغلاق</button></div><p id="npDetailInfo"></p><p id="npSubjectSummary"></p><div class="tablewrap"><table><thead><tr><th>البلوك</th><th>المادة</th><th>التصنيف</th><th>المورد</th><th>فتح</th><th>مذاكرة</th><th>مراجعة</th></tr></thead><tbody id="npDetailBody"></tbody></table></div></div>
 </section>
 
-<section class="view" id="view-analytics"><div class="maincard"><h3>الإحصائيات</h3><div class="notice">إحصائيات الحسابات الأساسية متاحة في Overview. إحصائيات النشاط والدراسة تحتاج جدول أحداث أو سجلات استخدام في قاعدة البيانات.</div></div></section>
+<section class="view" id="view-analytics">
+<div class="welcome"><h2>مركز تحليل الأداء الدراسي</h2><p>مؤشرات حقيقية من بيانات الطلاب المزامنة مع Supabase</p></div>
+<div class="toolbar"><select class="field" id="naPeriod"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يومًا</option><option value="1">اليوم (UTC)</option></select><button class="btn primary" onclick="naLoad()"><i class="fa-solid fa-rotate"></i> تحديث البيانات</button></div>
+<div class="msg" id="naMsg" role="status"></div><div class="stats" id="naStats"></div>
+<div class="naGrid"><div class="maincard"><h3>النشاط اليومي — ساعات</h3><div id="naChart"></div></div><div class="maincard"><h3>متوسط التقدم حسب البلوك</h3><div id="naBlocks"></div></div></div>
+<div class="naGrid"><div class="maincard"><h3>توزيع حالات التقدم</h3><div id="naDistribution"></div></div><div class="maincard"><h3>أكثر المواد فتحًا</h3><div id="naSubjects"></div><small>عدد الموارد المختلفة المفتوحة لكل طالب، وليس عدد الزيارات.</small></div></div>
+<div class="maincard"><h3>أعلى الطلاب نشاطًا خلال الفترة</h3><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>النشاط</th><th>أيام النشاط</th><th>التقدم</th></tr></thead><tbody id="naTop"></tbody></table></div></div>
+<div class="maincard"><h3>طلاب يحتاجون متابعة</h3><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>آخر مزامنة</th><th>الحالة</th></tr></thead><tbody id="naRisk"></tbody></table></div></div>
+<div class="notice">التقدم يعتمد على علامات المذاكرة والمراجعة من أحدث جهاز مزامن. النشاط والاستماع والتركيز أوقات تقديرية وقد تتداخل بين الأجهزة. عدم وصول البيانات لا يعني عدم المذاكرة. الأيام بتوقيت UTC.</div></section>
         <section class="view" id="view-settings">
 <div class="maincard"><h3>إعدادات المنصة</h3>
 <div class="stats" style="margin-top:16px">
@@ -475,6 +475,7 @@ document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
   if(b.dataset.view==='content')loadContent();
   if(b.dataset.view==='progress')npLoad();
+  if(b.dataset.view==='analytics')naLoad();
   if(b.dataset.view==='timetable')loadTimetable();
   if(b.dataset.view==='overview')loadSystemStatus();if(b.dataset.view==='settings')loadPlatformSettings();
 }));
@@ -589,9 +590,16 @@ for(const id of ['npSearch','npBlock','npSubject','npInactive'])$(id).addEventLi
 supabaseClient.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'){npAdminRun++;npAdminRows=[];npAdminDaily=[];npAdminUsers=[];$('npDetail').hidden=true;npRender();}});
 
 </script>
+
+<script>
+let naRun=0,naData=null;
+function naNode(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
+function naMeter(host,label,value,max,display){const d=document.createElement('div');d.className='naMeter';const row=document.createElement('span');row.append(naNode('b',label),naNode('span',display));const p=document.createElement('progress');p.max=Math.max(1,max);p.value=value;d.append(row,p);host.append(d);}
+async function naLoad(){const run=++naRun;naData=null;naClear();$('naMsg').textContent='جارٍ تحميل الإحصائيات...';try{if(!await verifyOwner())throw Error('غير مصرح');const [u,p,a]=await Promise.all([supabaseClient.rpc('nova_admin_list'),npAll('nova_student_progress','user_id,device_id,snapshot,updated_at'),npAll('nova_student_activity','user_id,device_id,activity_day,active_seconds,audio_seconds,focus_seconds')]);if(u.error)throw u.error;if(run!==naRun)return;naData={users:(u.data||[]).filter(x=>!x.is_admin&&x.status==='approved'),progress:p,activity:a};naRender();$('naMsg').textContent='تم تحديث البيانات: '+new Date().toLocaleString('ar-EG');}catch(e){if(run===naRun){naData=null;naClear();$('naMsg').textContent='تعذر تحميل الإحصائيات: '+e.message;}}}
+function naClear(){for(const id of ['naStats','naChart','naBlocks','naDistribution','naSubjects','naTop','naRisk'])$(id).replaceChildren();}
+function naRender(){if(!naData)return;naClear();const n=Number($('naPeriod').value),dates=Array.from({length:n},(_,i)=>new Date(Date.now()-(n-1-i)*86400000).toISOString().slice(0,10)),ds=new Set(dates),byDay=new Map(dates.map(d=>[d,0]));const latest=new Map();for(const r of naData.progress){if(!latest.has(r.user_id)||Date.parse(r.updated_at)>Date.parse(latest.get(r.user_id).updated_at))latest.set(r.user_id,r);}const activity=new Map();for(const d of naData.activity){if(!ds.has(d.activity_day))continue;if(!activity.has(d.user_id))activity.set(d.user_id,[]);activity.get(d.user_id).push(d);}const students=naData.users.map(u=>{const r=latest.get(u.user_id),files=Array.isArray(r?.snapshot?.resources)?r.snapshot.resources.filter(f=>f&&typeof f==='object'):[],days=activity.get(u.user_id)||[];const sums={active:0,audio:0,focus:0};for(const d of days){sums.active+=Number(d.active_seconds)||0;sums.audio+=Number(d.audio_seconds)||0;sums.focus+=Number(d.focus_seconds)||0;byDay.set(d.activity_day,byDay.get(d.activity_day)+(Number(d.active_seconds)||0));}return {u,r,files,s:npStats(files),sums,days:new Set(days.filter(d=>d.active_seconds>0).map(d=>d.activity_day)).size};});const known=students.filter(x=>x.r&&x.s.n),sum=k=>students.reduce((a,x)=>a+x.sums[k],0),avg=known.length?Math.round(known.reduce((a,x)=>a+x.s.p,0)/known.length)+'%':'—';for(const [label,val,ico] of [['الطلاب المعتمدون',students.length,'users'],['نشطون خلال الفترة',students.filter(x=>x.days).length,'bolt'],['متوسط التقدم',avg,'chart-line'],['بلا بيانات تقدم',students.length-known.length,'user-clock'],['وقت النشاط',npTime(sum('active')),'clock'],['وقت الاستماع',npTime(sum('audio')),'headphones'],['مؤقت التركيز',npTime(sum('focus')),'hourglass'],['أكملوا جميع العلامات',known.filter(x=>x.s.m+x.s.v===2*x.s.n).length,'check']]){const d=document.createElement('div');d.className='stat';const i=document.createElement('i');i.className='ico fa-solid fa-'+ico;d.append(i,naNode('strong',val),naNode('span',label));$('naStats').append(d);}const max=Math.max(1,...byDay.values());const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 560 220');const el=(tag,attrs,txt)=>{const e=document.createElementNS(chart.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;chart.append(e);return e;};for(let i=0;i<=4;i++){let y=15+i*42;el('line',{x1:48,y1:y,x2:550,y2:y,stroke:'#39301d'});el('text',{x:42,y:y+4,fill:'#a99e8c','font-size':10,'text-anchor':'end'},(max*(1-i/4)/3600).toFixed(1));}const w=500/n;dates.forEach((d,i)=>{const v=byDay.get(d),h=168*v/max;const b=el('rect',{x:49+i*w,y:183-h,width:Math.max(1,w-3),height:h,fill:'#d4af37',rx:2});const t=document.createElementNS(chart.namespaceURI,'title');t.textContent=d+' — '+npTime(v);b.append(t);if(n<=7||i%5===0||i===n-1)el('text',{x:49+i*w+w/2,y:202,fill:'#a99e8c','font-size':9,'text-anchor':'middle'},d.slice(5));});$('naChart').append(chart);
+for(const b of ['B2','B3','B4','B5']){const ss=known.map(x=>npStats(x.files.filter(f=>f.block===b))).filter(x=>x.n);const p=ss.length?Math.round(ss.reduce((a,x)=>a+x.p,0)/ss.length):0;naMeter($('naBlocks'),b,p,100,ss.length?p+'%':'لا بيانات');}for(const [l,c] of [['مكتمل',known.filter(x=>x.s.m+x.s.v===2*x.s.n).length],['قيد الدراسة',known.filter(x=>x.s.m+x.s.v>0&&x.s.m+x.s.v<2*x.s.n).length],['لم يحدد مذاكرة أو مراجعة',known.filter(x=>x.s.m+x.s.v===0).length],['بلا بيانات',students.length-known.length]])naMeter($('naDistribution'),l,c,students.length,String(c));const subjects=new Map();for(const x of known)for(const f of x.files)if(f.opened_at&&f.subject)subjects.set(String(f.subject),(subjects.get(String(f.subject))||0)+1);const sorted=[...subjects].sort((a,b)=>b[1]-a[1]).slice(0,8);for(const [k,v] of sorted)naMeter($('naSubjects'),k,v,sorted[0][1],String(v));if(!sorted.length)$('naSubjects').textContent='لا توجد بيانات فتح موارد.';function rows(id,data){const host=$(id);for(const r of data){const tr=document.createElement('tr');for(const v of r)tr.append(naNode('td',v));host.append(tr);}if(!data.length){const tr=document.createElement('tr'),td=naNode('td','لا توجد نتائج');td.colSpan=4;tr.append(td);host.append(tr);}}const name=x=>x.u.full_name||x.u.name||x.u.email||'—';rows('naTop',students.filter(x=>x.days).sort((a,b)=>b.sums.active-a.sums.active).slice(0,10).map(x=>[name(x),npTime(x.sums.active),x.days,x.s.n?x.s.p+'%':'—']));rows('naRisk',students.filter(x=>!x.r||Date.now()-Date.parse(x.r.updated_at)>=7*86400000).map(x=>[name(x),x.r?new Date(x.r.updated_at).toLocaleString('ar-EG'):'—',x.r?'لم يزامن منذ 7 أيام أو أكثر':'لم تصل بيانات']));}
+$('naPeriod').addEventListener('change',naRender);supabaseClient.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'){naRun++;naData=null;naClear();$('naMsg').textContent='';}});
+</script>
 </body>
 </html>
-
-
-
-
