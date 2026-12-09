@@ -2,25 +2,8 @@
 
 
 
-المخرجات
 
-index.html
-HTML
 
-admin.html
-HTML
-
-student-progress.sql
-الرمز
-
-student-progress-code.txt
-مستند
-
-index-code.txt
-مستند
-
-admin-code.txt
-مستند
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1961,6 +1944,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <button class="tab-btn" onclick="showSection('extra', this)"><i class="fa-solid fa-plus-circle"></i> المواد الإضافية</button>
             <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
             <button class="tab-btn" onclick="showSection('saved', this)"><i class="fa-solid fa-star"></i> المحفوظات</button>
+            <button class="tab-btn" id="novaAnatomyButton" type="button" onclick="novaAnatomyOpen()"><i class="fa-solid fa-cube"></i> 3D Anatomy</button>
             <button class="tab-btn" onclick="showSection('other', this)"><i class="fa-solid fa-toolbox"></i> أخرى</button>
         </div>
 
@@ -4897,5 +4881,31 @@ for(const ev of ['pointerdown','keydown','scroll','touchstart'])document.addEven
 setInterval(npTick,5000);setInterval(()=>{if(npDirty&&Date.now()-npLastSync>=30000)npSync();},30000);
 
 </script>
+
+<style>
+#novaAnatomy[hidden],body.nova-locked #novaAnatomy{display:none!important}#novaAnatomy{position:fixed;inset:0;z-index:3500;background:#0b0b0b;color:#f5ebdf;display:flex;flex-direction:column;padding:12px;gap:10px}#novaAnatomy .atlasbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #66542b;border-radius:14px;background:#171510}#novaAnatomy .atlasbar strong{color:#e6c66c;margin-inline-end:auto}#novaAnatomy button,#novaAnatomy a.atlasbtn{border:1px solid #8c7338;background:#211b10;color:#f5dc91;border-radius:9px;padding:8px 12px;text-decoration:none;cursor:pointer}#novaAtlasFrame{width:100%;flex:1;min-height:0;border:1px solid #66542b;border-radius:12px;background:#fff}#novaAnatomy small{font-size:12px;color:#c8bea9}#novaAnatomy small a{color:#f5dc91}
+</style>
+<section id="novaAnatomy" hidden aria-label="NOVA 3D Anatomy" role="dialog" aria-modal="true">
+<div class="atlasbar"><strong><i class="fa-solid fa-cube"></i> NOVA | 3D ANATOMY PROFESSIONAL</strong><button type="button" id="novaAtlasReload">إعادة التحميل</button><button type="button" id="novaAtlasFull">ملء الشاشة</button><a class="atlasbtn" href="https://CognitionLabSNUC.github.io/open-anatomy-atlas/" target="_blank" rel="noopener noreferrer">فتح الأطلس خارج الموقع</a><button type="button" id="novaAtlasClose">العودة إلى NOVA ✕</button></div>
+<small>اختر BodyParts3D للبيانات التشريحية. قد يتطلب التحميل الأول تنزيل ملفات كبيرة. إذا لم يظهر العارض، استخدم زر فتح الأطلس خارج الموقع.</small>
+<iframe id="novaAtlasFrame" title="Open Anatomy Atlas" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>
+<small>Open Anatomy Atlas — Cognition Lab, Shiv Nadar University Chennai (MIT). BodyParts3D — DBCLS (CC BY 4.0). بعض نماذج Z-Anatomy لها قيود غير تجارية. <a href="https://github.com/CognitionLabSNUC/open-anatomy-atlas" target="_blank" rel="noopener noreferrer">المصدر والتراخيص</a>. للاستخدام التعليمي.</small>
+</section>
+<script>
+const novaAtlasUrl='https://CognitionLabSNUC.github.io/open-anatomy-atlas/';
+const novaAtlasPanel=document.getElementById('novaAnatomy'),novaAtlasFrame=document.getElementById('novaAtlasFrame');
+let novaAtlasPreviousFocus=null;
+function novaAnatomyClose(){novaAtlasPanel.hidden=true;novaAtlasFrame.removeAttribute('src');if(document.fullscreenElement===novaAtlasPanel)document.exitFullscreen().catch(()=>{});novaAtlasPreviousFocus?.focus();}
+function novaAnatomyOpen(){if(!naActive||document.body.classList.contains('nova-locked'))return;novaAtlasPreviousFocus=document.activeElement;novaAtlasPanel.hidden=false;novaAtlasFrame.src=novaAtlasUrl;document.getElementById('novaAtlasClose').focus();}
+document.getElementById('novaAtlasClose').onclick=novaAnatomyClose;
+document.getElementById('novaAtlasReload').onclick=()=>{novaAtlasFrame.src=novaAtlasUrl;};
+document.getElementById('novaAtlasFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await novaAtlasPanel.requestFullscreen();}catch{}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!novaAtlasPanel.hidden)novaAnatomyClose();});
+new MutationObserver(()=>{if(document.body.classList.contains('nova-locked')&&!novaAtlasPanel.hidden)novaAnatomyClose();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+</script>
+
 </body>
 </html>
+
+
+
